@@ -1,4 +1,9 @@
-<!-- ... existing code ... -->
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>お寿司を探せ</title>
   <style>
     /* 温かみのあるクリーム＆サンド基調のカラー変数 */
     :root {
@@ -49,7 +54,7 @@
       touch-action: manipulation;
     }
 
-    /* ヘッダー（タイトル「お寿司を探せ」と右上の難易度ボタン・歯車ボタン） */
+    /* ヘッダー（タイトルと右上の難易度変更ボタン・歯車ボタン） */
     header {
       display: flex;
       align-items: center;
@@ -59,26 +64,20 @@
       min-height: 40px;
     }
 
-    .icon-btn {
-      width: 36px;
-      height: 36px;
-      border: none;
-      border-radius: 50%;
-      background: var(--surface);
-      color: var(--ink);
-      font-weight: 800;
-      font-size: 17px;
+    .title-wrap {
       display: flex;
       align-items: center;
-      justify-content: center;
-      box-shadow: 0 2px 8px rgba(56, 47, 40, 0.08), inset 0 0 0 1px var(--border);
-      cursor: pointer;
-      flex-shrink: 0;
-      touch-action: manipulation;
+      justify-content: flex-start;
+      gap: 6px;
+      min-width: 0;
     }
 
-    .icon-btn:active {
-      transform: scale(0.94);
+    h1 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
     }
 
     .header-actions {
@@ -100,7 +99,7 @@
       font-weight: 900;
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 5px;
       box-shadow: 0 2px 8px rgba(56, 47, 40, 0.08), inset 0 0 0 1px var(--border);
       cursor: pointer;
       white-space: nowrap;
@@ -127,24 +126,319 @@
       background: #dc2626;
     }
 
-    .title-wrap {
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border: none;
+      border-radius: 50%;
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 17px;
       display: flex;
       align-items: center;
-      justify-content: flex-start;
-      gap: 6px;
-      min-width: 0;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(56, 47, 40, 0.08), inset 0 0 0 1px var(--border);
+      cursor: pointer;
+      flex-shrink: 0;
+      touch-action: manipulation;
     }
 
-    h1 {
-      margin: 0;
-      font-size: 19px;
-      font-weight: 900;
-      letter-spacing: 0.03em;
-      white-space: nowrap;
+    .icon-btn:active {
+      transform: scale(0.94);
     }
 
     /* 残り皿数とヒントボタン */
-<!-- ... existing code ... -->
+    .status-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .pill {
+      background: var(--surface);
+      border-radius: 999px;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 3px 10px rgba(56, 47, 40, 0.06), inset 0 0 0 1px var(--border);
+      font-weight: 800;
+      font-size: 14px;
+      touch-action: manipulation;
+    }
+
+    .hint-btn {
+      border: none;
+      cursor: pointer;
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+      color: #78350f;
+      box-shadow: 0 3px 10px rgba(217, 119, 6, 0.14), inset 0 0 0 1.5px rgba(245, 158, 11, 0.5);
+    }
+
+    .hint-btn:active {
+      transform: scale(0.96);
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: 16px;
+      box-shadow: 0 3px 10px rgba(56, 47, 40, 0.06), inset 0 0 0 1px var(--border);
+      touch-action: manipulation;
+    }
+
+    /* 3つの基本ルール */
+    .rules {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 8px 6px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .rules > div {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 0 4px;
+      white-space: nowrap;
+    }
+
+    .rules > div + div {
+      border-left: 1px solid #ebe4d8;
+    }
+
+    /* パズル盤面コンテナ（正方形アスペクト比を維持） */
+    .board-frame {
+      position: relative;
+      background: var(--surface);
+      border-radius: 22px;
+      padding: 10px;
+      box-shadow: 0 8px 22px rgba(56, 47, 40, 0.08), inset 0 0 0 1px var(--border);
+      touch-action: none;
+    }
+
+    .canvas-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #eee7db;
+      touch-action: none;
+    }
+
+    canvas#puzzle-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+      touch-action: none;
+    }
+
+    .toast {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(56, 47, 40, 0.92);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 999px;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 25;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    /* ヒント表示バナー */
+    .hint-box {
+      padding: 11px 12px;
+      border-left: 4px solid #f59e0b;
+      background: #fffbeb;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .hint-box.warn {
+      border-left-color: #ef4444;
+      background: #fef2f2;
+    }
+
+    .hint-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    /* クリア祝福バナー */
+    .clear-box {
+      padding: 12px;
+      background: linear-gradient(135deg, #ecfdf5 0%, #fffbeb 100%);
+      border: 2px solid #34d399;
+    }
+
+    .clear-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    /* 操作ガイドと確定時自動✕トグル */
+    .guide-bar {
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .toggle-pill {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--bg);
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid #e4ddd0;
+      cursor: pointer;
+      white-space: nowrap;
+      color: var(--ink);
+      touch-action: manipulation;
+    }
+
+    /* 下部操作ボタン（1手戻す・全消去） */
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 14px;
+      background: var(--surface);
+      color: var(--ink);
+      padding: 10px 8px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 3px 8px rgba(56, 47, 40, 0.07), inset 0 0 0 1px var(--border);
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .timer {
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: #8c7c6e;
+      padding-bottom: 4px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* モーダル（難易度選択・盤面メニュー・遊び方） */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 20, 17, 0.48);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 60;
+      touch-action: manipulation;
+    }
+
+    .modal-card {
+      background: #ffffff;
+      border-radius: 22px;
+      width: 100%;
+      max-width: 360px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .menu-title {
+      text-align: center;
+      font-weight: 900;
+      font-size: 16px;
+      color: var(--ink);
+      margin-bottom: 14px;
+    }
+
+    .menu-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .menu-btn {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 13px;
+      border: 1px solid #e6dfd2;
+      background: #faf7f2;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .menu-btn:active {
+      transform: scale(0.98);
+    }
+
     .menu-btn-dark {
       background: #382f28;
       color: #ffffff;
@@ -202,7 +496,27 @@
     }
 
     .legend-grid {
-<!-- ... existing code ... -->
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg);
+      padding: 10px;
+      border-radius: 14px;
+      margin: 12px 0;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #ffffff;
+      padding: 5px 8px;
+      border-radius: 10px;
+      border: 1px solid #eae3d7;
+    }
+  </style>
+</head>
+<body>
   <div class="app">
     <!-- ヘッダー -->
     <header>
@@ -226,14 +540,73 @@
     </header>
 
     <!-- 残り皿数とヒントボタン -->
-<!-- ... existing code ... -->
+    <div class="status-row">
+      <div class="pill">
+        <span style="color:var(--muted)">残り</span>
+        <span id="remaining-count" style="font-size:17px;font-weight:900">8皿</span>
+      </div>
+      <button id="btn-hint" class="pill hint-btn" type="button">
+        <span>💡 ヒント</span>
+      </button>
+    </div>
+
+    <!-- 3つの基本ルール -->
+    <div class="card rules">
+      <div><span style="width:13px;height:13px;border-radius:3px;background:#fdd835;border:1px solid #eab308;display:inline-block"></span>1色に1つ</div>
+      <div><span style="color:#8c7c6e;font-weight:900">行列</span>行・列に1つずつ</div>
+      <div><span style="color:#ef4444;font-weight:900">✕</span>斜めも隣接不可</div>
+    </div>
+
+    <!-- パズル盤面 -->
+    <div class="board-frame" id="board-frame">
+      <div class="canvas-stage" id="canvas-stage">
+        <canvas id="puzzle-canvas"></canvas>
+      </div>
+      <div id="toast" class="toast"></div>
+    </div>
+
     <!-- クリア祝福バナー -->
     <div id="clear-banner" class="card clear-box hidden">
       <div id="clear-title" style="font-weight:900;font-size:15px;color:#065f46">へいお待ち！全8品そろいました！</div>
       <div id="clear-time" style="font-size:12px;font-weight:700;color:#047857;margin-top:2px">クリアタイム: 00:00</div>
       <div class="clear-actions">
-<!-- ... existing code ... -->
-  <!-- 難易度変更モーダル -->
+        <button id="btn-retry" class="btn" type="button" style="padding:8px">現在の盤面をやり直す</button>
+        <button id="btn-next" class="btn btn-primary" type="button" style="padding:8px">新しい盤面を生成</button>
+      </div>
+    </div>
+
+    <!-- ヒント表示バナー -->
+    <div id="hint-banner" class="card hint-box hidden">
+      <div style="flex:1">
+        <div id="hint-text" style="font-size:13px;font-weight:700;line-height:1.5"></div>
+        <div class="hint-legend">
+          <span>🟨 注目マス・エリア・列行</span>
+          <span id="hint-elim-legend">🟥 除外できるマス（✕）</span>
+        </div>
+      </div>
+      <button id="btn-close-hint" type="button" style="border:none;background:none;font-weight:900;color:#8c7c6e;cursor:pointer;padding:2px 4px;touch-action:manipulation">✕</button>
+    </div>
+
+    <!-- 操作説明と確定時自動✕トグル -->
+    <div class="card guide-bar">
+      <span>お寿司がいるマスを<b style="color:var(--accent)">ダブルタップ</b>、それ以外はタップかなぞって除外</span>
+      <label class="toggle-pill">
+        <input id="auto-x" type="checkbox" style="accent-color:var(--accent);margin:0" />
+        <span>確定時自動✕</span>
+      </label>
+    </div>
+
+    <!-- 1手戻す・全消去 -->
+    <div class="controls">
+      <button id="btn-undo" class="btn" type="button"><span>↩</span><span>1手戻す</span></button>
+      <button id="btn-clear" class="btn" type="button"><span>🗑</span><span>全消去</span></button>
+    </div>
+
+    <!-- 経過時間 -->
+    <div class="timer">経過時間: <span id="timer-display">00:00</span></div>
+  </div>
+
+  <!-- 難易度選択モーダル -->
   <div id="diff-modal" class="modal-backdrop hidden">
     <div class="modal-card">
       <div class="menu-title">難易度を選択</div>
@@ -255,7 +628,7 @@
         <button id="diff-opt-hard" class="diff-option" type="button" data-diff="hard">
           <div>
             <div class="diff-option-title"><span class="diff-dot hard"></span>むずかしい（9×9）</div>
-            <div class="diff-option-desc">9色・全81マス。1マスの色が存在せず、2〜3マスの色から絞り込む上級盤面です。</div>
+            <div class="diff-option-desc">9色・全81マス。1マスの色を生成せず、2〜3マスの色から絞り込む上級盤面です。</div>
           </div>
           <span class="diff-check hidden" id="diff-check-hard">選択中</span>
         </button>
@@ -269,8 +642,15 @@
     <div class="modal-card">
       <div class="menu-title" id="menu-modal-title">盤面メニュー（かんたん 8×8）</div>
       <div class="menu-list">
-<!-- ... existing code ... -->
-  <!-- 遊び方モーダル -->
+        <button id="menu-new" class="menu-btn menu-btn-dark" type="button">🎲 新しい盤面を生成</button>
+        <button id="menu-reset" class="menu-btn" type="button">↺ 現在の盤面をやり直す</button>
+        <button id="menu-help" class="menu-btn" type="button">📖 遊び方を見る</button>
+        <button id="menu-close" class="menu-btn" type="button">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 遊び方＆ネタ一覧モーダル -->
   <div id="help-modal" class="modal-backdrop hidden">
     <div class="modal-card">
       <div id="help-modal-title" style="text-align:center;font-weight:900;font-size:17px">遊び方と8つのネタ・アイテム</div>
@@ -293,9 +673,10 @@
         size: 8,
         allowSingleCell: true,
         maxLargeRegionSize: 14,
-        maxSolverSteps: 85,
-        refineIters: 36,
-        searchAttempts: 240
+        maxSolverSteps: 80,
+        refineIters: 24,
+        searchAttempts: 90,
+        timeBudgetMs: 140
       },
       normal: {
         key: 'normal',
@@ -303,9 +684,10 @@
         size: 9,
         allowSingleCell: true,
         maxLargeRegionSize: 16,
-        maxSolverSteps: 110,
-        refineIters: 42,
-        searchAttempts: 280
+        maxSolverSteps: 95,
+        refineIters: 26,
+        searchAttempts: 100,
+        timeBudgetMs: 160
       },
       hard: {
         key: 'hard',
@@ -313,13 +695,14 @@
         size: 9,
         allowSingleCell: false,
         maxLargeRegionSize: 16,
-        maxSolverSteps: 125,
-        refineIters: 46,
-        searchAttempts: 340
+        maxSolverSteps: 110,
+        refineIters: 28,
+        searchAttempts: 120,
+        timeBudgetMs: 180
       }
     };
 
-    // 全9色のネタ・アイテム定義（8×8時は先頭8色、9×9時は全9色を使用）
+    // 9色のネタ・アイテム定義
     const REGIONS = [
       { color: '赤',   name: 'マグロ',         bg: '#ef5350' },
       { color: '桃',   name: 'ガリ',           bg: '#f472b6' },
@@ -332,9 +715,9 @@
       { color: '茶',   name: 'お茶（湯呑み）', bg: '#a16207' }
     ];
 
-    // 9種類のSVGアイコン（すべて xmlns="http://www.w3.org/2000/svg" 付与・白丸バッジ背景・統一線幅・正立）
+    // 9種類のSVGアイコン（すべて xmlns="http://www.w3.org/2000/svg" 付与）
     const ITEM_SVGS = [
-      // 0: 赤 / マグロ（白丸バッジ上に皿付き握り寿司・正立）
+      // 0: 赤 / マグロ
       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="92%" height="92%">
         <circle cx="24" cy="24" r="21" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
         <ellipse cx="24" cy="32.5" rx="14.5" ry="4.8" fill="#f1f5f9" stroke="#64748b" stroke-width="1.35"/>
@@ -343,14 +726,14 @@
         <path d="M13 24C16.5 19.2 31.5 19.2 35 24C31.5 25.8 16.5 25.8 13 24Z" fill="#ef4444"/>
         <path d="M16.5 20.6Q24 19 31.5 20.6" stroke="#fecaca" stroke-width="1.3" fill="none" stroke-linecap="round"/>
       </svg>`,
-      // 1: 桃 / ガリ（白丸バッジ上に皿付きガリ・正立）
+      // 1: 桃 / ガリ
       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="92%" height="92%">
         <circle cx="24" cy="24" r="21" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
         <ellipse cx="24" cy="32.5" rx="14.5" ry="4.8" fill="#fdf2f8" stroke="#db2777" stroke-width="1.35"/>
         <path d="M13.5 29.8C12.8 24.6 17.5 19 23 19.5C26 19.8 27 22.4 25.8 25C28.8 22.6 34.2 23.8 33.8 28C33.4 31.5 27.5 32.8 21 32.2C16.5 31.8 14.6 31 13.5 29.8Z" fill="#fbcfe8" stroke="#be185d" stroke-width="1.35" stroke-linejoin="round"/>
         <path d="M16.8 26.2C19.2 23.6 22.2 23.6 23.8 25.4" stroke="#db2777" stroke-width="1.2" fill="none" stroke-linecap="round"/>
       </svg>`,
-      // 2: 黄 / 玉子（白丸バッジ上に皿付き玉子握り・正立）
+      // 2: 黄 / 玉子
       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="92%" height="92%">
         <circle cx="24" cy="24" r="21" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
         <ellipse cx="24" cy="32.5" rx="14.5" ry="4.8" fill="#f1f5f9" stroke="#64748b" stroke-width="1.35"/>
@@ -359,7 +742,7 @@
         <path d="M13.5 20.8H34.5M13.5 23.8H34.5" stroke="#fef08a" stroke-width="1.1" stroke-linecap="round"/>
         <rect x="21.4" y="17.4" width="5.2" height="16.2" rx="1.2" fill="#1e293b"/>
       </svg>`,
-      // 3: 橙 / サーモン（白丸バッジ上に皿付きサーモン握り・正立）
+      // 3: 橙 / サーモン
       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="92%" height="92%">
         <circle cx="24" cy="24" r="21" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
         <ellipse cx="24" cy="32.5" rx="14.5" ry="4.8" fill="#f1f5f9" stroke="#64748b" stroke-width="1.35"/>
@@ -368,7 +751,7 @@
         <path d="M13 24C16.5 19.2 31.5 19.2 35 24C31.5 25.8 16.5 25.8 13 24Z" fill="#fb923c"/>
         <path d="M16.5 20.2L18.8 25.6M21.8 19.6L23.8 26M26.8 19.6L28.8 25.6M31.6 20.4L33.4 24.8" stroke="#fff7ed" stroke-width="1.3" stroke-linecap="round"/>
       </svg>`,
-      // 4: 水色 / イカ（白丸バッジ上に皿付きイカ握り・正立）
+      // 4: 水色 / イカ
       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="92%" height="92%">
         <circle cx="24" cy="24" r="21" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
         <ellipse cx="24" cy="32.5" rx="14.5" ry="4.8" fill="#f1f5f9" stroke="#64748b" stroke-width="1.35"/>
@@ -377,7 +760,7 @@
         <path d="M15 21.6C19.2 19.8 28.8 19.8 33 21.6" stroke="#0284c7" stroke-width="1.3" fill="none" stroke-linecap="round"/>
         <path d="M16.5 24C20.2 22.5 27.8 22.5 31.5 24" stroke="#7dd3fc" stroke-width="1.2" fill="none" stroke-linecap="round"/>
       </svg>`,
-      // 5: 青 / お冷（白丸バッジ＋丸の枠内に統一線幅のコップ・氷・水・正立）
+      // 5: 青 / お冷
       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="92%" height="92%">
         <circle cx="24" cy="24" r="21" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
         <circle cx="24" cy="24" r="16.5" fill="#f8fafc" stroke="#0284c7" stroke-width="1.35"/>
@@ -386,7 +769,7 @@
         <rect x="19.5" y="19.5" width="5.4" height="5.4" rx="1.2" transform="rotate(-10 19.5 19.5)" fill="#ffffff" stroke="#0284c7" stroke-width="1.1"/>
         <rect x="23.6" y="21.6" width="5.2" height="5.2" rx="1.2" transform="rotate(12 23.6 21.6)" fill="#ffffff" stroke="#0284c7" stroke-width="1.1"/>
       </svg>`,
-      // 6: 緑 / キュウリ巻き（白丸バッジ上に皿付き細巻き・正立）
+      // 6: 緑 / キュウリ巻き
       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="92%" height="92%">
         <circle cx="24" cy="24" r="21" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
         <ellipse cx="24" cy="32.5" rx="14.5" ry="4.8" fill="#f1f5f9" stroke="#64748b" stroke-width="1.35"/>
@@ -395,7 +778,7 @@
         <ellipse cx="24" cy="24" rx="4.3" ry="3.4" fill="#16a34a" stroke="#15803d" stroke-width="1.1"/>
         <ellipse cx="24" cy="24" rx="2" ry="1.6" fill="#bbf7d0"/>
       </svg>`,
-      // 7: 紫 / 醤油の入った皿（白丸バッジ＋丸の枠内に斜め視点の楕円パース醤油皿）
+      // 7: 紫 / 醤油の入った皿
       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="92%" height="92%">
         <circle cx="24" cy="24" r="21" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
         <circle cx="24" cy="24" r="16.5" fill="#f8fafc" stroke="#78350f" stroke-width="1.35"/>
@@ -404,7 +787,7 @@
         <ellipse cx="24" cy="24.8" rx="8.8" ry="3.8" fill="#451a03" stroke="#78350f" stroke-width="1.1"/>
         <ellipse cx="21.6" cy="23.7" rx="3.4" ry="1.1" fill="#b45309" opacity="0.72"/>
       </svg>`,
-      // 8: 茶 / お茶（湯呑み）（白丸バッジ＋丸の枠内に緑茶入り湯呑み・湯気・正立）
+      // 8: 茶 / お茶（湯呑み）
       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="92%" height="92%">
         <circle cx="24" cy="24" r="21" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
         <circle cx="24" cy="24" r="16.5" fill="#fefce8" stroke="#854d0e" stroke-width="1.35"/>
@@ -417,77 +800,10 @@
       </svg>`
     ];
 
-    // オフスクリーンCanvasキャッシュとImageオブジェクト生成
-    const offscreenCache = new Array(ITEM_SVGS.length).fill(null);
-    const itemImages = ITEM_SVGS.map((svg, idx) => {
-      const img = new Image();
-      img.onload = () => {
-        bakeOffscreenIcon(idx, img);
-        drawBoard();
-      };
-      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-      if (typeof img.decode === 'function') {
-        img.decode().then(() => {
-          bakeOffscreenIcon(idx, img);
-          drawBoard();
-        }).catch(() => {});
-      }
-      return img;
-    });
-
-    // 各アイコンをオフスクリーンCanvas（144x144）に焼いて毎フレームの描画を高速化
-    function bakeOffscreenIcon(idx, img) {
-      if (!img || !img.complete || img.naturalWidth <= 0) return;
-      const off = document.createElement('canvas');
-      off.width = 144;
-      off.height = 144;
-      const octx = off.getContext('2d');
-      octx.clearRect(0, 0, 144, 144);
-      const pad = 6;
-      octx.drawImage(img, pad, pad, 144 - pad * 2, 144 - pad * 2);
-      offscreenCache[idx] = off;
-    }
-
-    // 現在の難易度状態と盤面サイズ管理
-    let currentDiffKey = 'easy';
-    let SIZE = DIFFICULTIES.easy.size;
-
-    // 難易度ごとの先読み盤面キャッシュ（切り替え・新規生成の体感待ち時間を削減）
-    const puzzleCache = {
-      easy: [],
-      normal: [],
-      hard: []
-    };
-    let prefetchScheduled = false;
-
-    // ゲーム状態管理変数
-    let regionGrid = [];
-    let cellState = []; // 0: 空, 1: 除外(✕), 2: お寿司
-    let history = [];
-    let isCleared = false;
-    let seconds = 0;
-    let timerId = null;
-
-    // ヒントおよび矛盾強調用の座標セット
-    let hintFocusSet = new Set();
-    let hintElimSet = new Set();
-    let conflictSet = new Set();
-
-    // タッチ・ドラッグ・ダブルタップ判定用の状態
-    let dragging = false;
-    let dragMode = null;
-    let dragChanged = false;
-    let lastTap = { r: -1, c: -1, t: 0 };
-    let lastGlobalTouchEnd = 0;
-
-    // Canvas表示サイズとDPR保持用
-    let currentCssSize = 360;
-    let currentDpr = 1;
-
-    // DOM要素の参照取得
+    // DOM要素参照（安全に取得）
     const stageEl = document.getElementById('canvas-stage');
     const canvas = document.getElementById('puzzle-canvas');
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas ? canvas.getContext('2d') : null;
     const remEl = document.getElementById('remaining-count');
     const timerEl = document.getElementById('timer-display');
     const toastEl = document.getElementById('toast');
@@ -504,9 +820,70 @@
     const diffLabelEl = document.getElementById('diff-label');
     const diffDotEl = document.getElementById('diff-dot');
 
-    // --- ダブルタップズーム＆ピンチズームの安全抑止（タップ反応速度は維持） ---
+    // オフスクリーンCanvasキャッシュとImageオブジェクト生成
+    const offscreenCache = new Array(ITEM_SVGS.length).fill(null);
+    const itemImages = ITEM_SVGS.map((svg, idx) => {
+      const img = new Image();
+      img.onload = () => {
+        bakeOffscreenIcon(idx, img);
+        safeDrawBoard();
+      };
+      try {
+        img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      } catch (_) {}
+      return img;
+    });
+
+    function bakeOffscreenIcon(idx, img) {
+      try {
+        if (!img || !img.complete || img.naturalWidth <= 0) return;
+        const off = document.createElement('canvas');
+        off.width = 144;
+        off.height = 144;
+        const octx = off.getContext('2d');
+        if (!octx) return;
+        octx.clearRect(0, 0, 144, 144);
+        const pad = 6;
+        octx.drawImage(img, pad, pad, 144 - pad * 2, 144 - pad * 2);
+        offscreenCache[idx] = off;
+      } catch (_) {}
+    }
+
+    // 現在の難易度と盤面状態
+    let currentDiffKey = 'easy';
+    let SIZE = DIFFICULTIES.easy.size;
+
+    const puzzleCache = {
+      easy: [],
+      normal: [],
+      hard: []
+    };
+    let prefetchTimer = null;
+
+    let regionGrid = [];
+    let cellState = []; // 0: 空, 1: 除外(✕), 2: お寿司
+    let history = [];
+    let isCleared = false;
+    let seconds = 0;
+    let timerId = null;
+
+    let hintFocusSet = new Set();
+    let hintElimSet = new Set();
+    let conflictSet = new Set();
+
+    // タッチ／ポインター操作状態
+    let dragging = false;
+    let dragMode = null;
+    let dragChanged = false;
+    let lastTap = { r: -1, c: -1, t: 0 };
+    let lastGlobalTouchEnd = 0;
+
+    let currentCssSize = 360;
+    let currentDpr = 1;
+
+    // --- ズーム抑止とタッチ反応維持 ---
     document.addEventListener('touchstart', (e) => {
-      if (e.touches.length > 1) {
+      if (e.touches && e.touches.length > 1) {
         e.preventDefault();
       }
     }, { passive: false });
@@ -518,13 +895,15 @@
       e.preventDefault();
     }, { passive: false });
 
-    canvas.addEventListener('dblclick', (e) => {
-      e.preventDefault();
-    }, { passive: false });
+    if (canvas) {
+      canvas.addEventListener('dblclick', (e) => {
+        e.preventDefault();
+      }, { passive: false });
+    }
 
     document.addEventListener('touchend', (e) => {
       const now = Date.now();
-      if (e.touches.length === 0 && (now - lastGlobalTouchEnd < 400)) {
+      if (e.touches && e.touches.length === 0 && (now - lastGlobalTouchEnd < 400)) {
         if (e.target === canvas || !e.target.closest('button, label, input')) {
           e.preventDefault();
         }
@@ -532,12 +911,11 @@
       lastGlobalTouchEnd = now;
     }, { passive: false });
 
-    // --- 論理演繹エンジン（難易度ごとのサイズ・1マス色有無に動的対応） ---
+    // --- 論理演繹・解探索エンジン ---
     function cloneState(st) {
       return st.map(row => new Uint8Array(row));
     }
 
-    // 仮置き状態の破綻理由（どの行・列・色・既存寿司が矛盾するか）を詳細に特定する
     function analyzeStateConflict(grid, st, rawState, boardSize = SIZE) {
       const reasons = [];
       const focus = [];
@@ -788,7 +1166,7 @@
       return null;
     }
 
-    function canSolveByLogic(grid, boardSize, maxSteps = 110) {
+    function canSolveByLogic(grid, boardSize, maxSteps = 100) {
       const st = Array.from({ length: boardSize }, () => new Uint8Array(boardSize));
       let placedCount = 0;
       let steps = 0;
@@ -930,17 +1308,23 @@
       return placedCount === boardSize;
     }
 
-    // 探索ステップ上限なしの厳密な解個数カウント
-    function countSolutions(grid, boardSize, limit = 2) {
+    function countSolutions(grid, boardSize, limit = 2, maxNodes = 6000) {
       let count = 0;
+      let nodes = 0;
+      let capped = false;
       function dfs(r, colMask, colorMask, prevCol) {
-        if (count >= limit) return;
+        if (count >= limit || capped) return;
+        nodes++;
+        if (nodes > maxNodes) {
+          capped = true;
+          return;
+        }
         if (r === boardSize) {
           count++;
           return;
         }
         for (let c = 0; c < boardSize; c++) {
-          if (count >= limit) return;
+          if (count >= limit || capped) return;
           if ((colMask & (1 << c)) || (prevCol !== -1 && Math.abs(c - prevCol) <= 1)) continue;
           const color = grid[r][c];
           if (colorMask & (1 << color)) continue;
@@ -948,7 +1332,7 @@
         }
       }
       dfs(0, 0, 0, -1);
-      return count;
+      return capped ? -1 : count;
     }
 
     function findAnySolution(grid, boardSize = SIZE) {
@@ -1068,17 +1452,19 @@
       return wrong.length > 0 ? wrong : placed;
     }
 
-    function findAlternateSolution(grid, solutionCols, boardSize) {
+    function findAlternateSolution(grid, solutionCols, boardSize, maxNodes = 5000) {
       const altCols = new Array(boardSize).fill(-1);
       let found = false;
+      let nodes = 0;
       function dfs(r, colMask, colorMask, prevCol, differs) {
-        if (found) return;
+        if (found || nodes > maxNodes) return;
+        nodes++;
         if (r === boardSize) {
           if (differs) found = true;
           return;
         }
         for (let c = 0; c < boardSize; c++) {
-          if (found) return;
+          if (found || nodes > maxNodes) return;
           if ((colMask & (1 << c)) || (prevCol !== -1 && Math.abs(c - prevCol) <= 1)) continue;
           const color = grid[r][c];
           if (colorMask & (1 << color)) continue;
@@ -1145,9 +1531,6 @@
       return cols;
     }
 
-    // 難易度設定に応じた領域分割生成
-    // allowSingleCell = true: 1マス色×1 ＋ 2〜3マス色×1〜2 ＋ 残り4マス以上
-    // allowSingleCell = false（むずかしい）: 1マス色なし ＋ 2〜3マス色×1〜2 ＋ 残り4マス以上
     function growRegionsForConfig(cols, config) {
       const boardSize = config.size;
       const grid = Array.from({ length: boardSize }, () => new Int8Array(boardSize).fill(-1));
@@ -1327,7 +1710,6 @@
       );
     }
 
-    // 別解が見つかった場合、正解マスを保護しつつ別解マスの境界色を塗り替えて一意解へ収束させる
     function refineGridToUniqueSolution(baseGrid, solutionCols, config) {
       const boardSize = config.size;
       const grid = baseGrid.map(row => new Int8Array(row));
@@ -1339,9 +1721,9 @@
       }
 
       for (let iter = 0; iter < config.refineIters; iter++) {
-        const altCols = findAlternateSolution(grid, solutionCols, boardSize);
+        const altCols = findAlternateSolution(grid, solutionCols, boardSize, 4000);
         if (!altCols) {
-          return hasValidRegionDistributionForConfig(grid, config) && countSolutions(grid, boardSize, 2) === 1
+          return hasValidRegionDistributionForConfig(grid, config) && countSolutions(grid, boardSize, 2, 4000) === 1
             ? grid
             : null;
         }
@@ -1383,78 +1765,117 @@
         if (!changed) break;
       }
 
-      return hasValidRegionDistributionForConfig(grid, config) && countSolutions(grid, boardSize, 2) === 1
+      return hasValidRegionDistributionForConfig(grid, config) && countSolutions(grid, boardSize, 2, 4000) === 1
         ? grid
         : null;
     }
 
-    function createPuzzleForConfig(config) {
+    // 確実に描画へ戻すための安全フォールバック盤面（ストライプ／斜めオフセット配置）
+    function createFallbackPuzzle(config) {
       const boardSize = config.size;
-      let bestUnique = null;
-
-      for (let attempt = 0; attempt < config.searchAttempts; attempt++) {
-        const cols = generateValidPlacement(boardSize);
-        const rawGrid = growRegionsForConfig(cols, config);
-        if (!hasValidRegionDistributionForConfig(rawGrid, config)) continue;
-
-        const uniqueGrid = countSolutions(rawGrid, boardSize, 2) === 1
-          ? rawGrid
-          : refineGridToUniqueSolution(rawGrid, cols, config);
-
-        if (uniqueGrid && countSolutions(uniqueGrid, boardSize, 2) === 1) {
-          if (!bestUnique) bestUnique = uniqueGrid;
-          if (canSolveByLogic(uniqueGrid, boardSize, config.maxSolverSteps)) {
-            return uniqueGrid;
-          }
+      const grid = Array.from({ length: boardSize }, (_, r) => {
+        const row = new Int8Array(boardSize);
+        for (let c = 0; c < boardSize; c++) {
+          row[c] = (r + c * 2) % boardSize;
         }
-      }
-
-      if (bestUnique) return bestUnique;
-
-      while (true) {
-        const cols = generateValidPlacement(boardSize);
-        const rawGrid = growRegionsForConfig(cols, config);
-        if (!hasValidRegionDistributionForConfig(rawGrid, config)) continue;
-
-        const uniqueGrid = countSolutions(rawGrid, boardSize, 2) === 1
-          ? rawGrid
-          : refineGridToUniqueSolution(rawGrid, cols, config);
-
-        if (uniqueGrid && hasValidRegionDistributionForConfig(uniqueGrid, config) && countSolutions(uniqueGrid, boardSize, 2) === 1) {
-          return uniqueGrid;
-        }
-      }
+        return row;
+      });
+      return grid;
     }
 
-    // キャッシュから盤面を取得し、裏側で全難易度のストックを1枚ずつ補充する
+    // タイムバジェット＋探索上限付きパズル生成（画面フリーズ防止）
+    function createPuzzleForConfig(config) {
+      const boardSize = config.size;
+      const startTime = Date.now();
+      let bestCandidate = null;
+
+      try {
+        for (let attempt = 0; attempt < config.searchAttempts; attempt++) {
+          if (attempt > 0 && Date.now() - startTime > config.timeBudgetMs) {
+            break;
+          }
+          const cols = generateValidPlacement(boardSize);
+          const rawGrid = growRegionsForConfig(cols, config);
+          if (!hasValidRegionDistributionForConfig(rawGrid, config)) continue;
+
+          if (!bestCandidate) bestCandidate = rawGrid;
+
+          const solCheck = countSolutions(rawGrid, boardSize, 2, 4000);
+          const uniqueGrid = solCheck === 1
+            ? rawGrid
+            : refineGridToUniqueSolution(rawGrid, cols, config);
+
+          if (uniqueGrid && countSolutions(uniqueGrid, boardSize, 2, 4000) === 1) {
+            if (!bestCandidate || bestCandidate === rawGrid) bestCandidate = uniqueGrid;
+            if (canSolveByLogic(uniqueGrid, boardSize, config.maxSolverSteps)) {
+              return uniqueGrid;
+            }
+          }
+        }
+      } catch (_) {}
+
+      return bestCandidate || createFallbackPuzzle(config);
+    }
+
     function obtainPuzzle(diffKey) {
-      const pool = puzzleCache[diffKey];
-      const grid = pool.length > 0 ? pool.shift() : createPuzzleForConfig(DIFFICULTIES[diffKey]);
+      const cfg = DIFFICULTIES[diffKey] || DIFFICULTIES.easy;
+      const pool = puzzleCache[cfg.key] || [];
+      const grid = pool.length > 0 ? pool.shift() : createPuzzleForConfig(cfg);
       schedulePrefetch();
       return grid;
     }
 
     function schedulePrefetch() {
-      if (prefetchScheduled) return;
-      prefetchScheduled = true;
-      setTimeout(() => {
-        prefetchScheduled = false;
-        const keys = [currentDiffKey, 'easy', 'normal', 'hard'];
-        for (const k of keys) {
-          if (puzzleCache[k].length < 1) {
-            puzzleCache[k].push(createPuzzleForConfig(DIFFICULTIES[k]));
-            if (keys.some(other => puzzleCache[other].length < 1)) {
-              schedulePrefetch();
+      if (prefetchTimer) clearTimeout(prefetchTimer);
+      prefetchTimer = setTimeout(() => {
+        prefetchTimer = null;
+        try {
+          const keys = [currentDiffKey, 'easy', 'normal', 'hard'];
+          for (const k of keys) {
+            if (puzzleCache[k].length < 1) {
+              puzzleCache[k].push(createPuzzleForConfig(DIFFICULTIES[k]));
+              if (keys.some(other => puzzleCache[other].length < 1)) {
+                schedulePrefetch();
+              }
+              break;
             }
-            break;
           }
-        }
-      }, 120);
+        } catch (_) {}
+      }, 140);
     }
 
-    // --- Canvas 描画（8×8 / 9×9 DPR対応・オフスクリーンキャッシュ利用・視認性最適化） ---
-<!-- ... existing code ... -->
+    // --- Canvas 描画 ---
+    function syncCanvasSize() {
+      if (!stageEl || !canvas) return;
+      const rect = stageEl.getBoundingClientRect();
+      const parentRect = stageEl.parentElement ? stageEl.parentElement.getBoundingClientRect() : { width: 360 };
+      const rawWidth = rect.width || rect.height || (parentRect.width ? parentRect.width - 20 : 360);
+      const measured = Math.round(rawWidth);
+      currentCssSize = Math.max(220, measured);
+      currentDpr = Math.min(window.devicePixelRatio || 1, 3);
+
+      const pixelW = Math.round(currentCssSize * currentDpr);
+      const pixelH = Math.round(currentCssSize * currentDpr);
+      if (canvas.width !== pixelW || canvas.height !== pixelH) {
+        canvas.width = pixelW;
+        canvas.height = pixelH;
+      }
+    }
+
+    function roundRectPath(x, y, w, h, r) {
+      if (!ctx) return;
+      const radius = Math.max(2, Math.min(r, w / 2, h / 2));
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.arcTo(x + w, y, x + w, y + h, radius);
+      ctx.arcTo(x + w, y + h, x, y + h, radius);
+      ctx.arcTo(x, y + h, x, y, radius);
+      ctx.arcTo(x, y, x + w, y, radius);
+      ctx.closePath();
+    }
+
     function drawBoard() {
+      if (!ctx) return;
       syncCanvasSize();
       if (!regionGrid.length || !cellState.length) return;
 
@@ -1468,27 +1889,177 @@
         : Math.max(2.5, Math.round(boardSize * 0.008));
       const cellSize = (boardSize - gap * (SIZE - 1)) / SIZE;
       const cellRadius = Math.max(4, cellSize * 0.16);
-<!-- ... existing code ... -->
+
+      for (let r = 0; r < SIZE; r++) {
+        for (let c = 0; c < SIZE; c++) {
+          const cid = regionGrid[r][c];
+          const st = cellState[r][c];
+          const x = c * (cellSize + gap);
+          const y = r * (cellSize + gap);
+          const key = `${r},${c}`;
+          const regionInfo = REGIONS[cid] || REGIONS[0];
+
+          roundRectPath(x, y, cellSize, cellSize, cellRadius);
+          ctx.fillStyle = regionInfo.bg;
+          ctx.fill();
+
+          // 領域境界の立体ハイライト＆シャドウ
+          ctx.save();
+          ctx.lineWidth = 1.4;
+          if (r === 0 || regionGrid[r - 1][c] !== cid) {
+            ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+            ctx.beginPath();
+            ctx.moveTo(x + 2, y + 1);
+            ctx.lineTo(x + cellSize - 2, y + 1);
+            ctx.stroke();
+          }
+          if (c === 0 || regionGrid[r][c - 1] !== cid) {
+            ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+            ctx.beginPath();
+            ctx.moveTo(x + 1, y + 2);
+            ctx.lineTo(x + 1, y + cellSize - 2);
+            ctx.stroke();
+          }
+          if (r === SIZE - 1 || regionGrid[r + 1][c] !== cid) {
+            ctx.strokeStyle = 'rgba(0,0,0,0.18)';
+            ctx.beginPath();
+            ctx.moveTo(x + 2, y + cellSize - 1);
+            ctx.lineTo(x + cellSize - 2, y + cellSize - 1);
+            ctx.stroke();
+          }
+          if (c === SIZE - 1 || regionGrid[r][c + 1] !== cid) {
+            ctx.strokeStyle = 'rgba(0,0,0,0.18)';
+            ctx.beginPath();
+            ctx.moveTo(x + cellSize - 1, y + 2);
+            ctx.lineTo(x + cellSize - 1, y + cellSize - 2);
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          // ヒント注目マス（金枠）
+          if (hintFocusSet.has(key)) {
+            roundRectPath(x + 1.5, y + 1.5, cellSize - 3, cellSize - 3, Math.max(4, cellRadius - 1));
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = '#ffffff';
+            ctx.stroke();
+            roundRectPath(x + 3.5, y + 3.5, cellSize - 7, cellSize - 7, Math.max(3, cellRadius - 2));
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = '#f59e0b';
+            ctx.stroke();
+          }
+
+          // 除外（✕）または確定アイコンの描画
+          if (st === 1) {
+            const pad = cellSize * 0.28;
+            ctx.save();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = Math.max(2.6, cellSize * 0.095);
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(x + pad, y + pad);
+            ctx.lineTo(x + cellSize - pad, y + cellSize - pad);
+            ctx.moveTo(x + cellSize - pad, y + pad);
+            ctx.lineTo(x + pad, y + cellSize - pad);
+            ctx.stroke();
+            ctx.restore();
+          } else if (st === 2) {
+            const cx = x + cellSize / 2;
+            const cy = y + cellSize / 2;
+            const iconSize = cellSize * 0.92;
+            ctx.save();
+            const img = itemImages[cid];
+            if (img && img.complete && img.naturalWidth > 0 && !offscreenCache[cid]) {
+              bakeOffscreenIcon(cid, img);
+            }
+            const cached = offscreenCache[cid];
+            if (cached) {
+              ctx.drawImage(cached, cx - iconSize / 2, cy - iconSize / 2, iconSize, iconSize);
+            } else if (img && img.complete && img.naturalWidth > 0) {
+              ctx.drawImage(img, cx - iconSize * 0.46, cy - iconSize * 0.46, iconSize * 0.92, iconSize * 0.92);
+            } else {
+              ctx.beginPath();
+              ctx.arc(cx, cy, cellSize * 0.42, 0, Math.PI * 2);
+              ctx.fillStyle = 'rgba(255,255,255,0.96)';
+              ctx.fill();
+            }
+            ctx.restore();
+          }
+
+          // ヒント除外候補（赤破線）
+          if (hintElimSet.has(key)) {
+            const inset = Math.max(3, cellSize * 0.09);
+            ctx.save();
+            roundRectPath(x + inset, y + inset, cellSize - inset * 2, cellSize - inset * 2, Math.max(4, cellRadius - 1));
+            ctx.fillStyle = 'rgba(225, 29, 72, 0.28)';
+            ctx.fill();
+            ctx.setLineDash([4, 3]);
+            ctx.lineWidth = 2.4;
+            ctx.strokeStyle = '#ffffff';
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.lineWidth = 1.4;
+            ctx.strokeStyle = '#e11d48';
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // ルール違反の赤枠強調
+          if (conflictSet.has(key)) {
+            roundRectPath(x + 1.5, y + 1.5, cellSize - 3, cellSize - 3, Math.max(4, cellRadius - 1));
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = '#ef4444';
+            ctx.stroke();
+          }
+        }
+      }
+
+      ctx.restore();
+    }
+
+    function safeDrawBoard() {
+      try {
+        drawBoard();
+      } catch (_) {}
+    }
+
+    function getCellAtClientPos(clientX, clientY) {
+      if (!canvas) return null;
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return null;
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
+      if (x < 0 || y < 0 || x >= rect.width || y >= rect.height) return null;
+      const c = Math.min(SIZE - 1, Math.max(0, Math.floor((x / rect.width) * SIZE)));
+      const r = Math.min(SIZE - 1, Math.max(0, Math.floor((y / rect.height) * SIZE)));
+      return { r, c };
+    }
+
     // --- ゲーム進行・難易度切り替え・UI ---
     function applyDifficultyUI() {
-      const cfg = DIFFICULTIES[currentDiffKey];
+      const cfg = DIFFICULTIES[currentDiffKey] || DIFFICULTIES.easy;
+      currentDiffKey = cfg.key;
       SIZE = cfg.size;
 
-      diffLabelEl.textContent = cfg.label;
-      diffDotEl.className = 'diff-dot' + (currentDiffKey === 'easy' ? '' : ` ${currentDiffKey}`);
+      if (diffLabelEl) diffLabelEl.textContent = cfg.label;
+      if (diffDotEl) {
+        diffDotEl.className = 'diff-dot' + (currentDiffKey === 'easy' ? '' : ` ${currentDiffKey}`);
+      }
 
       ['easy', 'normal', 'hard'].forEach((k) => {
         const optEl = document.getElementById(`diff-opt-${k}`);
         const chkEl = document.getElementById(`diff-check-${k}`);
         const active = k === currentDiffKey;
-        optEl.classList.toggle('active', active);
-        chkEl.classList.toggle('hidden', !active);
+        if (optEl) optEl.classList.toggle('active', active);
+        if (chkEl) chkEl.classList.toggle('hidden', !active);
       });
 
-      document.getElementById('menu-modal-title').textContent = `盤面メニュー（${cfg.label} ${SIZE}×${SIZE}）`;
-      document.getElementById('help-modal-title').textContent = `遊び方と${SIZE}つのネタ・アイテム`;
-      document.getElementById('help-rule-1').innerHTML = `① <b>各行（横）・各列（縦）・${SIZE}つの色エリア</b>に1つずつ入ります。`;
-      clearTitleEl.textContent = `へいお待ち！全${SIZE}品そろいました！`;
+      const menuTitle = document.getElementById('menu-modal-title');
+      const helpTitle = document.getElementById('help-modal-title');
+      const helpRule1 = document.getElementById('help-rule-1');
+      if (menuTitle) menuTitle.textContent = `盤面メニュー（${cfg.label} ${SIZE}×${SIZE}）`;
+      if (helpTitle) helpTitle.textContent = `遊び方と${SIZE}つのネタ・アイテム`;
+      if (helpRule1) helpRule1.innerHTML = `① <b>各行（横）・各列（縦）・${SIZE}つの色エリア</b>に1つずつ入ります。`;
+      if (clearTitleEl) clearTitleEl.textContent = `へいお待ち！全${SIZE}品そろいました！`;
 
       buildLegend();
     }
@@ -1510,35 +2081,368 @@
     }
 
     function resetBoard() {
-<!-- ... existing code ... -->
+      cellState = Array.from({ length: SIZE }, () => new Uint8Array(SIZE));
+      history = [];
+      isCleared = false;
+      hideHint();
+      if (clearBannerEl) clearBannerEl.classList.add('hidden');
+      updateUI();
+      safeDrawBoard();
+    }
+
+    function startTimer() {
+      clearInterval(timerId);
+      seconds = 0;
+      if (timerEl) timerEl.textContent = '00:00';
+      timerId = setInterval(() => {
+        if (!isCleared) {
+          seconds++;
+          if (timerEl) {
+            timerEl.textContent = `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+          }
+        }
+      }, 1000);
+    }
+
+    function showToast(msg) {
+      if (!toastEl) return;
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastEl._t);
+      toastEl._t = setTimeout(() => toastEl.classList.remove('show'), 1500);
+    }
+
+    function clearHighlights() {
+      hintFocusSet.clear();
+      hintElimSet.clear();
+    }
+
+    function hideHint() {
+      if (hintBannerEl) hintBannerEl.classList.add('hidden');
+      clearHighlights();
+      safeDrawBoard();
+    }
+
+    function pushHistory() {
+      history.push(cellState.map(r => new Uint8Array(r)));
+      if (history.length > 60) history.shift();
+    }
+
+    function undo() {
+      if (!history.length || isCleared) return;
+      cellState = history.pop();
+      clearHighlights();
+      updateUI();
+      safeDrawBoard();
+    }
+
+    function getConflicts() {
+      const placed = [];
+      for (let r = 0; r < SIZE; r++) {
+        for (let c = 0; c < SIZE; c++) {
+          if (cellState[r][c] === 2) {
+            placed.push({ r, c, col: regionGrid[r][c] });
+          }
+        }
+      }
+
+      const set = new Set();
+      for (let i = 0; i < placed.length; i++) {
+        for (let j = i + 1; j < placed.length; j++) {
+          const a = placed[i], b = placed[j];
+          if (a.r === b.r || a.c === b.c || a.col === b.col || (Math.abs(a.r - b.r) <= 1 && Math.abs(a.c - b.c) <= 1)) {
+            set.add(`${a.r},${a.c}`);
+            set.add(`${b.r},${b.c}`);
+          }
+        }
+      }
+      return { placed, set };
+    }
+
+    function updateUI() {
+      const { placed, set } = getConflicts();
+      conflictSet = set;
+      if (remEl) remEl.textContent = `${Math.max(0, SIZE - placed.length)}皿`;
+      const undoBtn = document.getElementById('btn-undo');
+      if (undoBtn) undoBtn.disabled = !history.length || isCleared;
+
+      if (placed.length === SIZE && set.size === 0 && !isCleared) {
+        isCleared = true;
+        hideHint();
+        if (clearTimeEl && timerEl) clearTimeEl.textContent = `クリアタイム: ${timerEl.textContent}`;
+        if (clearBannerEl) clearBannerEl.classList.remove('hidden');
+        if (undoBtn) undoBtn.disabled = true;
+      }
+    }
+
+    // --- タッチ／ポインター操作 ---
+    function toggleSushi(r, c) {
+      if (isCleared) return;
+      pushHistory();
+      if (cellState[r][c] === 2) {
+        cellState[r][c] = 0;
+      } else {
+        cellState[r][c] = 2;
+        if (autoXEl && autoXEl.checked) {
+          const cid = regionGrid[r][c];
+          for (let rr = 0; rr < SIZE; rr++) {
+            for (let cc = 0; cc < SIZE; cc++) {
+              if (cellState[rr][cc] === 0 && (rr === r || cc === c || regionGrid[rr][cc] === cid || (Math.abs(rr - r) <= 1 && Math.abs(cc - c) <= 1))) {
+                cellState[rr][cc] = 1;
+              }
+            }
+          }
+        }
+      }
+      clearHighlights();
+      updateUI();
+      safeDrawBoard();
+    }
+
+    if (canvas) {
+      canvas.addEventListener('pointerdown', (e) => {
+        if (isCleared) return;
+        e.preventDefault();
+        const pos = getCellAtClientPos(e.clientX, e.clientY);
+        if (!pos) return;
+        const { r, c } = pos;
+
+        if (e.button === 2) {
+          toggleSushi(r, c);
+          return;
+        }
+
+        const now = Date.now();
+        if (lastTap.r === r && lastTap.c === c && now - lastTap.t < 350) {
+          lastTap = { r: -1, c: -1, t: 0 };
+          if (cellState[r][c] === 1 && history.length) {
+            cellState = history.pop();
+          }
+          toggleSushi(r, c);
+          return;
+        }
+        lastTap = { r, c, t: now };
+
+        if (cellState[r][c] === 2) return;
+
+        dragging = true;
+        dragChanged = false;
+        pushHistory();
+        if (cellState[r][c] === 0) {
+          dragMode = 'add';
+          cellState[r][c] = 1;
+          dragChanged = true;
+        } else if (cellState[r][c] === 1) {
+          dragMode = 'rem';
+          cellState[r][c] = 0;
+          dragChanged = true;
+        }
+        updateUI();
+        safeDrawBoard();
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!dragging || isCleared) return;
+        e.preventDefault();
+        const pos = getCellAtClientPos(e.clientX, e.clientY);
+        if (!pos) return;
+        const { r, c } = pos;
+        if (cellState[r][c] === 2) return;
+
+        if (dragMode === 'add' && cellState[r][c] === 0) {
+          cellState[r][c] = 1;
+          dragChanged = true;
+          safeDrawBoard();
+        } else if (dragMode === 'rem' && cellState[r][c] === 1) {
+          cellState[r][c] = 0;
+          dragChanged = true;
+          safeDrawBoard();
+        }
+      });
+
+      canvas.addEventListener('contextmenu', e => e.preventDefault());
+    }
+
+    window.addEventListener('pointerup', () => {
+      if (dragging) {
+        dragging = false;
+        if (!dragChanged && history.length) {
+          history.pop();
+        }
+        updateUI();
+        safeDrawBoard();
+      }
+    });
+
+    // --- 論理ヒント生成 ---
+    function showHint(text, { warn = false, focus = [], elim = [] } = {}) {
+      if (!hintBannerEl || !hintTextEl) return;
+      hintBannerEl.classList.remove('hidden');
+      hintBannerEl.classList.toggle('warn', warn);
+      hintTextEl.textContent = text;
+      if (hintElimLegendEl) hintElimLegendEl.style.display = elim.length ? 'inline' : 'none';
+
+      clearHighlights();
+      for (const [r, c] of focus) hintFocusSet.add(`${r},${c}`);
+      for (const [r, c] of elim) hintElimSet.add(`${r},${c}`);
+      safeDrawBoard();
+    }
+
+    const labelOf = id => {
+      const info = REGIONS[id] || REGIONS[0];
+      return `${info.color}（${info.name}）`;
+    };
+    const listOf = ids => [...new Set(ids)].map(labelOf).join('・');
+
+    function requestHint() {
+      if (isCleared) return;
+
+      const { set } = getConflicts();
+      if (set.size > 0) {
+        const coords = [...set].map(k => {
+          const [rr, cc] = k.split(',').map(Number);
+          return [rr, cc];
+        });
+        showHint(
+          '赤枠のお寿司同士が同じ行・列・色、または隣接（斜め含む）しています。ダブルタップでお寿司を外して調整しましょう。',
+          { warn: true, focus: coords }
+        );
+        return;
+      }
+
+      const wrongPlaced = findWrongPlacedSushi(regionGrid, cellState);
+      if (wrongPlaced.length > 0) {
+        const coords = wrongPlaced.map(item => [item.r, item.c]);
+        const descriptions = wrongPlaced.map(
+          item => `${item.r + 1}行目・${item.c + 1}列目の「${labelOf(item.cid)}」`
+        );
+        showHint(
+          `${descriptions.join('・')}に入れているお寿司は正解の位置ではないため、ダブルタップで外しましょう。`,
+          { warn: true, focus: coords }
+        );
+        return;
+      }
+
+      const step = findLogicalStep(regionGrid, cellState);
+      if (step) {
+        if (step.type === 'elim_around') {
+          showHint(
+            `${step.r + 1}行目・${step.c + 1}列目の「${labelOf(step.cid)}」があるため、同じ行・列・色および周囲8マスの空きマス（赤破線）は「✕」にできます。`,
+            { focus: step.focus, elim: step.elim }
+          );
+          return;
+        }
+        if (step.type === 'single_color') {
+          const [tr, tc] = step.target;
+          showHint(
+            `「${labelOf(step.cid)}」を置ける空きマスは${tr + 1}行目・${tc + 1}列目（金枠）だけです。ダブルタップで確定できます。`,
+            { focus: step.focus }
+          );
+          return;
+        }
+        if (step.type === 'single_row') {
+          const [tr, tc] = step.target;
+          showHint(
+            `${step.r + 1}行目に置ける空きマスは${tr + 1}行目・${tc + 1}列目（金枠）だけです。ダブルタップで確定できます。`,
+            { focus: step.focus }
+          );
+          return;
+        }
+        if (step.type === 'single_col') {
+          const [tr, tc] = step.target;
+          showHint(
+            `${step.c + 1}列目に置ける空きマスは${tr + 1}行目・${tc + 1}列目（金枠）だけです。ダブルタップで確定できます。`,
+            { focus: step.focus }
+          );
+          return;
+        }
+        if (step.type === 'pointing_row') {
+          showHint(
+            `「${labelOf(step.cid)}」の候補は${step.row + 1}行目（金枠）にしかありません。${step.row + 1}行目には1つしか置けないので、同じ行の${listOf(step.otherColors)}の空きマス（赤破線）は「✕」にできます。`,
+            { focus: step.focus, elim: step.elim }
+          );
+          return;
+        }
+        if (step.type === 'pointing_col') {
+          showHint(
+            `「${labelOf(step.cid)}」の候補は${step.col + 1}列目（金枠）にしかありません。${step.col + 1}列目には1つしか置けないので、同じ列の${listOf(step.otherColors)}の空きマス（赤破線）は「✕」にできます。`,
+            { focus: step.focus, elim: step.elim }
+          );
+          return;
+        }
+        if (step.type === 'forced_elim') {
+          const detailText = step.reasons && step.reasons.length > 0
+            ? `${step.reasons.join('・')}の置き場がなくなるため`
+            : '他の行・列・色の置き場がなくなるため';
+          showHint(
+            `${step.r + 1}行目・${step.c + 1}列目（赤破線）に置くと、${detailText}、このマスは「✕」になります。`,
+            { focus: step.focus, elim: step.elim }
+          );
+          return;
+        }
+      }
+
+      let bestColor = null;
+      for (let id = 0; id < SIZE; id++) {
+        let has = false;
+        const cand = [];
+        for (let r = 0; r < SIZE; r++) {
+          for (let c = 0; c < SIZE; c++) {
+            if (gridOrNull(r, c) === id) {
+              if (cellState[r][c] === 2) has = true;
+              else if (cellState[r][c] === 0) cand.push([r, c]);
+            }
+          }
+        }
+        if (!has && cand.length > 0 && (!bestColor || cand.length < bestColor.cand.length)) {
+          bestColor = { id, cand };
+        }
+      }
+
+      if (bestColor) {
+        showHint(
+          `まだ決まっていない色の中で、「${labelOf(bestColor.id)}」の空きマス（金枠・${bestColor.cand.length}マス）が最も少なくなっています。行・列や隣接条件と照らし合わせてみましょう。`,
+          { focus: bestColor.cand }
+        );
+        return;
+      }
+
+      showHint('盤面を確認して、各行・各列・各色に1つずつ収まっているか見直してみましょう。', {});
+    }
+
+    function gridOrNull(r, c) {
+      return (regionGrid[r] && typeof regionGrid[r][c] === 'number') ? regionGrid[r][c] : -1;
+    }
+
     // --- モーダル制御と初期化 ---
     function openDiffModal() {
-      diffModalEl.classList.remove('hidden');
+      if (diffModalEl) diffModalEl.classList.remove('hidden');
     }
 
     function closeDiffModal() {
-      diffModalEl.classList.add('hidden');
+      if (diffModalEl) diffModalEl.classList.add('hidden');
     }
 
     function openMenu() {
-      menuModalEl.classList.remove('hidden');
+      if (menuModalEl) menuModalEl.classList.remove('hidden');
     }
 
     function closeMenu() {
-      menuModalEl.classList.add('hidden');
+      if (menuModalEl) menuModalEl.classList.add('hidden');
     }
 
     function openHelp() {
-      menuModalEl.classList.add('hidden');
-      helpModalEl.classList.remove('hidden');
+      if (menuModalEl) menuModalEl.classList.add('hidden');
+      if (helpModalEl) helpModalEl.classList.remove('hidden');
     }
 
     function closeHelp() {
-      helpModalEl.classList.add('hidden');
+      if (helpModalEl) helpModalEl.classList.add('hidden');
     }
 
     function buildLegend() {
       const el = document.getElementById('legend-grid');
+      if (!el) return;
       const activeRegions = REGIONS.slice(0, SIZE);
       el.innerHTML = activeRegions.map((item, i) => `
         <div class="legend-item">
@@ -1553,75 +2457,101 @@
       `).join('');
     }
 
-    document.getElementById('btn-diff').onclick = openDiffModal;
-    document.getElementById('diff-close').onclick = closeDiffModal;
+    const bindClick = (id, fn) => {
+      const el = document.getElementById(id);
+      if (el) el.onclick = fn;
+    };
+
+    bindClick('btn-diff', openDiffModal);
+    bindClick('diff-close', closeDiffModal);
     document.querySelectorAll('.diff-option').forEach((btn) => {
       btn.onclick = () => switchDifficulty(btn.dataset.diff);
     });
 
-    document.getElementById('btn-menu').onclick = openMenu;
-    document.getElementById('menu-close').onclick = closeMenu;
-    document.getElementById('menu-new').onclick = () => {
+    bindClick('btn-menu', openMenu);
+    bindClick('menu-close', closeMenu);
+    bindClick('menu-new', () => {
       closeMenu();
       initNewGame();
       const cfg = DIFFICULTIES[currentDiffKey];
       showToast(`新しい${cfg.label}盤面を生成しました`);
-    };
-    document.getElementById('menu-reset').onclick = () => {
+    });
+    bindClick('menu-reset', () => {
       closeMenu();
       resetBoard();
       startTimer();
       showToast('現在の盤面をやり直します');
-    };
-    document.getElementById('menu-help').onclick = openHelp;
-    document.getElementById('close-help').onclick = closeHelp;
+    });
+    bindClick('menu-help', openHelp);
+    bindClick('close-help', closeHelp);
 
-    diffModalEl.addEventListener('click', (e) => {
-      if (e.target === diffModalEl) closeDiffModal();
-    });
-    menuModalEl.addEventListener('click', (e) => {
-      if (e.target === menuModalEl) closeMenu();
-    });
-    helpModalEl.addEventListener('click', (e) => {
-      if (e.target === helpModalEl) closeHelp();
-    });
+    if (diffModalEl) {
+      diffModalEl.addEventListener('click', (e) => {
+        if (e.target === diffModalEl) closeDiffModal();
+      });
+    }
+    if (menuModalEl) {
+      menuModalEl.addEventListener('click', (e) => {
+        if (e.target === menuModalEl) closeMenu();
+      });
+    }
+    if (helpModalEl) {
+      helpModalEl.addEventListener('click', (e) => {
+        if (e.target === helpModalEl) closeHelp();
+      });
+    }
 
-    document.getElementById('btn-hint').onclick = requestHint;
-    document.getElementById('btn-close-hint').onclick = hideHint;
-    document.getElementById('btn-undo').onclick = undo;
-    document.getElementById('btn-clear').onclick = () => {
+    bindClick('btn-hint', requestHint);
+    bindClick('btn-close-hint', hideHint);
+    bindClick('btn-undo', undo);
+    bindClick('btn-clear', () => {
       resetBoard();
       showToast('盤面をリセットしました');
-    };
-    document.getElementById('btn-retry').onclick = () => {
+    });
+    bindClick('btn-retry', () => {
       resetBoard();
       startTimer();
-    };
-    document.getElementById('btn-next').onclick = () => {
+    });
+    bindClick('btn-next', () => {
       initNewGame();
       const cfg = DIFFICULTIES[currentDiffKey];
       showToast(`新しい${cfg.label}盤面を生成しました`);
-    };
+    });
 
-    if (typeof ResizeObserver === 'function') {
-      const ro = new ResizeObserver(() => {
-        drawBoard();
-      });
-      ro.observe(stageEl);
+    if (typeof ResizeObserver === 'function' && stageEl) {
+      try {
+        const ro = new ResizeObserver(() => {
+          safeDrawBoard();
+        });
+        ro.observe(stageEl);
+      } catch (_) {}
     }
 
-    window.addEventListener('resize', drawBoard);
-    window.addEventListener('orientationchange', () => setTimeout(drawBoard, 120));
+    window.addEventListener('resize', safeDrawBoard);
+    window.addEventListener('orientationchange', () => setTimeout(safeDrawBoard, 120));
     window.addEventListener('load', () => {
-      drawBoard();
-      requestAnimationFrame(drawBoard);
+      safeDrawBoard();
+      requestAnimationFrame(safeDrawBoard);
     });
 
-    initNewGame();
-    requestAnimationFrame(() => {
-      drawBoard();
-      setTimeout(drawBoard, 60);
-    });
+    function bootstrapApp() {
+      try {
+        initNewGame();
+      } catch (_) {
+        currentDiffKey = 'easy';
+        SIZE = 8;
+        applyDifficultyUI();
+        regionGrid = createFallbackPuzzle(DIFFICULTIES.easy);
+        resetBoard();
+        startTimer();
+      }
+      requestAnimationFrame(() => {
+        safeDrawBoard();
+        setTimeout(safeDrawBoard, 60);
+      });
+    }
+
+    bootstrapApp();
   </script>
 </body>
 </html>
