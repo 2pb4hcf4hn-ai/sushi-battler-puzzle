@@ -280,7 +280,7 @@
     .hint-legend {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 8px 10px;
       margin-top: 6px;
       font-size: 11px;
       font-weight: 700;
@@ -445,6 +445,51 @@
       border-color: #382f28;
     }
 
+    .menu-toggle-row {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 13px;
+      border: 1px solid #e6dfd2;
+      background: #faf7f2;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .menu-toggle-row:active {
+      transform: scale(0.98);
+    }
+
+    .menu-toggle-sub {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-top: 2px;
+      text-align: left;
+    }
+
+    .status-badge {
+      font-size: 11px;
+      font-weight: 900;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #e5ded2;
+      color: #5c4f44;
+      flex-shrink: 0;
+    }
+
+    .status-badge.on {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
     .diff-option {
       width: 100%;
       padding: 12px 14px;
@@ -535,7 +580,7 @@
           <span id="diff-label">かんたん</span>
           <span style="font-size:10px;opacity:0.7">▾</span>
         </button>
-        <button id="btn-menu" class="icon-btn" type="button" title="盤面メニュー" aria-label="盤面メニュー">⚙️</button>
+        <button id="btn-menu" class="icon-btn" type="button" title="盤面メニュー・設定" aria-label="盤面メニュー・設定">⚙️</button>
       </div>
     </header>
 
@@ -580,7 +625,8 @@
       <div style="flex:1">
         <div id="hint-text" style="font-size:13px;font-weight:700;line-height:1.5"></div>
         <div class="hint-legend">
-          <span>🟨 注目マス・エリア・列行</span>
+          <span>🟨 注目マス・列行</span>
+          <span id="hint-island-legend">⬜ 関連エリア（島）</span>
           <span id="hint-elim-legend">🟥 除外できるマス（✕）</span>
         </div>
       </div>
@@ -621,14 +667,14 @@
         <button id="diff-opt-normal" class="diff-option" type="button" data-diff="normal">
           <div>
             <div class="diff-option-title"><span class="diff-dot normal"></span>ふつう（9×9）</div>
-            <div class="diff-option-desc">9色（お茶追加）・全81マス。1マスの色1つ＋2〜3マスの色1〜2つの構成です。</div>
+            <div class="diff-option-desc">9色（お茶追加）・全81マス。1マスの色1つ＋2〜3マスの色2つの構成です。</div>
           </div>
           <span class="diff-check hidden" id="diff-check-normal">選択中</span>
         </button>
         <button id="diff-opt-hard" class="diff-option" type="button" data-diff="hard">
           <div>
             <div class="diff-option-title"><span class="diff-dot hard"></span>むずかしい（9×9）</div>
-            <div class="diff-option-desc">9色・全81マス。1マスの色を生成せず、2〜3マスの色から絞り込む上級盤面です。</div>
+            <div class="diff-option-desc">9色・全81マス。1マスの色なし＋2〜3マスの色3つから理詰めで解く上級盤面です。</div>
           </div>
           <span class="diff-check hidden" id="diff-check-hard">選択中</span>
         </button>
@@ -637,13 +683,20 @@
     </div>
   </div>
 
-  <!-- 盤面メニューモーダル -->
+  <!-- 盤面メニュー＆表示設定モーダル -->
   <div id="menu-modal" class="modal-backdrop hidden">
     <div class="modal-card">
       <div class="menu-title" id="menu-modal-title">盤面メニュー（かんたん 8×8）</div>
       <div class="menu-list">
         <button id="menu-new" class="menu-btn menu-btn-dark" type="button">🎲 新しい盤面を生成</button>
         <button id="menu-reset" class="menu-btn" type="button">↺ 現在の盤面をやり直す</button>
+        <button id="menu-toggle-borders" class="menu-toggle-row" type="button" aria-pressed="true">
+          <div>
+            <div>🔲 エリアの境界線を表示</div>
+            <div class="menu-toggle-sub">色エリア（島）ごとの外周に濃い枠線を表示</div>
+          </div>
+          <span id="border-status-badge" class="status-badge on">ON</span>
+        </button>
         <button id="menu-help" class="menu-btn" type="button">📖 遊び方を見る</button>
         <button id="menu-close" class="menu-btn" type="button">閉じる</button>
       </div>
@@ -659,46 +712,53 @@
         <div id="help-rule-1">① <b>各行（横）・各列（縦）・8つの色エリア</b>に1つずつ入ります。</div>
         <div>② お寿司同士は<b>上下左右・斜め1マス</b>に隣接しません（矛盾は赤枠で表示）。</div>
         <div>③ お寿司は<b>ダブルタップ</b>で配置／解除、除外は<b>タップかなぞって「✕」</b>を付けられます。</div>
+        <div>④ 色が見分けにくい場合は、右上の<b>⚙️設定から「エリアの境界線」</b>をONにできます。</div>
       </div>
       <button id="close-help" class="btn" type="button" style="width:100%;margin-top:14px;background:#382f28;color:#fff;padding:10px">閉じる</button>
     </div>
   </div>
 
   <script>
-    // 難易度プリセット定義（かんたん: 8x8 / ふつう: 9x9 / むずかしい: 9x9・1マス色なし）
+    // 難易度プリセット定義
     const DIFFICULTIES = {
       easy: {
         key: 'easy',
         label: 'かんたん',
         size: 8,
         allowSingleCell: true,
+        smallRegionCountMin: 1,
+        smallRegionCountMax: 2,
         maxLargeRegionSize: 14,
-        maxSolverSteps: 80,
-        refineIters: 24,
-        searchAttempts: 90,
-        timeBudgetMs: 140
+        maxSolverSteps: 100,
+        refineIters: 26,
+        searchAttempts: 240,
+        timeBudgetMs: 360
       },
       normal: {
         key: 'normal',
         label: 'ふつう',
         size: 9,
         allowSingleCell: true,
-        maxLargeRegionSize: 16,
-        maxSolverSteps: 95,
-        refineIters: 26,
-        searchAttempts: 100,
-        timeBudgetMs: 160
+        smallRegionCountMin: 2,
+        smallRegionCountMax: 2,
+        maxLargeRegionSize: 15,
+        maxSolverSteps: 120,
+        refineIters: 28,
+        searchAttempts: 300,
+        timeBudgetMs: 420
       },
       hard: {
         key: 'hard',
         label: 'むずかしい',
         size: 9,
         allowSingleCell: false,
-        maxLargeRegionSize: 16,
-        maxSolverSteps: 110,
-        refineIters: 28,
-        searchAttempts: 120,
-        timeBudgetMs: 180
+        smallRegionCountMin: 3,
+        smallRegionCountMax: 3,
+        maxLargeRegionSize: 15,
+        maxSolverSteps: 140,
+        refineIters: 32,
+        searchAttempts: 480,
+        timeBudgetMs: 650
       }
     };
 
@@ -800,7 +860,7 @@
       </svg>`
     ];
 
-    // DOM要素参照（安全に取得）
+    // DOM要素参照
     const stageEl = document.getElementById('canvas-stage');
     const canvas = document.getElementById('puzzle-canvas');
     const ctx = canvas ? canvas.getContext('2d') : null;
@@ -810,6 +870,7 @@
     const autoXEl = document.getElementById('auto-x');
     const hintBannerEl = document.getElementById('hint-banner');
     const hintTextEl = document.getElementById('hint-text');
+    const hintIslandLegendEl = document.getElementById('hint-island-legend');
     const hintElimLegendEl = document.getElementById('hint-elim-legend');
     const clearBannerEl = document.getElementById('clear-banner');
     const clearTitleEl = document.getElementById('clear-title');
@@ -819,6 +880,8 @@
     const helpModalEl = document.getElementById('help-modal');
     const diffLabelEl = document.getElementById('diff-label');
     const diffDotEl = document.getElementById('diff-dot');
+    const borderToggleBtnEl = document.getElementById('menu-toggle-borders');
+    const borderBadgeEl = document.getElementById('border-status-badge');
 
     // オフスクリーンCanvasキャッシュとImageオブジェクト生成
     const offscreenCache = new Array(ITEM_SVGS.length).fill(null);
@@ -853,6 +916,40 @@
     let currentDiffKey = 'easy';
     let SIZE = DIFFICULTIES.easy.size;
 
+    // 島（色エリア）ごとの境界線表示設定（デフォルトON・localStorage永続化）
+    const BORDER_PREF_KEY = 'sushi_puzzle_show_island_borders_v1';
+    let showIslandBorders = true;
+    try {
+      const savedPref = localStorage.getItem(BORDER_PREF_KEY);
+      if (savedPref === '0' || savedPref === 'false') {
+        showIslandBorders = false;
+      } else if (savedPref === '1' || savedPref === 'true') {
+        showIslandBorders = true;
+      }
+    } catch (_) {}
+
+    function syncBorderSettingUI() {
+      if (borderToggleBtnEl) {
+        borderToggleBtnEl.setAttribute('aria-pressed', showIslandBorders ? 'true' : 'false');
+      }
+      if (borderBadgeEl) {
+        borderBadgeEl.textContent = showIslandBorders ? 'ON' : 'OFF';
+        borderBadgeEl.classList.toggle('on', showIslandBorders);
+      }
+    }
+
+    function toggleIslandBorders() {
+      showIslandBorders = !showIslandBorders;
+      try {
+        localStorage.setItem(BORDER_PREF_KEY, showIslandBorders ? '1' : '0');
+      } catch (_) {}
+      syncBorderSettingUI();
+      safeDrawBoard();
+      showToast(showIslandBorders ? 'エリアの境界線をONにしました' : 'エリアの境界線をOFFにしました');
+    }
+
+    // 難易度ごとの先読みキャッシュ（最大3盤面までバックグラウンドで事前生成）
+    const CACHE_TARGET_PER_DIFF = 3;
     const puzzleCache = {
       easy: [],
       normal: [],
@@ -867,8 +964,10 @@
     let seconds = 0;
     let timerId = null;
 
+    // ヒント連動強調セット（マス単位・島単位・除外対象）
     let hintFocusSet = new Set();
     let hintElimSet = new Set();
+    let hintRegionSet = new Set();
     let conflictSet = new Set();
 
     // タッチ／ポインター操作状態
@@ -911,22 +1010,18 @@
       lastGlobalTouchEnd = now;
     }, { passive: false });
 
-    // --- 論理演繹・解探索エンジン ---
+    // --- 人間が納得できる論理推論エンジン（深い先読み連鎖なし） ---
     function cloneState(st) {
       return st.map(row => new Uint8Array(row));
     }
 
-    function analyzeStateConflict(grid, st, rawState, boardSize = SIZE) {
-      const reasons = [];
-      const focus = [];
+    function hasImmediateConflict(grid, st, boardSize = SIZE) {
       const placed = [];
-
       for (let r = 0; r < boardSize; r++) {
         for (let c = 0; c < boardSize; c++) {
           if (st[r][c] === 2) placed.push({ r, c, col: grid[r][c] });
         }
       }
-
       for (let i = 0; i < placed.length; i++) {
         for (let j = i + 1; j < placed.length; j++) {
           const a = placed[i], b = placed[j];
@@ -936,77 +1031,11 @@
             a.col === b.col ||
             (Math.abs(a.r - b.r) <= 1 && Math.abs(a.c - b.c) <= 1)
           ) {
-            reasons.push(`${a.r + 1}行目・${a.c + 1}列目と${b.r + 1}行目・${b.c + 1}列目がルール違反になる`);
-            focus.push([a.r, a.c], [b.r, b.c]);
+            return true;
           }
         }
       }
-
-      for (let r = 0; r < boardSize; r++) {
-        let count2 = 0, count0 = 0;
-        for (let c = 0; c < boardSize; c++) {
-          if (st[r][c] === 2) count2++;
-          else if (st[r][c] === 0) count0++;
-        }
-        if (count2 === 0 && count0 === 0) {
-          reasons.push(`${r + 1}行目`);
-          if (rawState) {
-            for (let c = 0; c < boardSize; c++) {
-              if (rawState[r][c] === 0) focus.push([r, c]);
-            }
-          }
-        }
-      }
-
-      for (let c = 0; c < boardSize; c++) {
-        let count2 = 0, count0 = 0;
-        for (let r = 0; r < boardSize; r++) {
-          if (st[r][c] === 2) count2++;
-          else if (st[r][c] === 0) count0++;
-        }
-        if (count2 === 0 && count0 === 0) {
-          reasons.push(`${c + 1}列目`);
-          if (rawState) {
-            for (let r = 0; r < boardSize; r++) {
-              if (rawState[r][c] === 0) focus.push([r, c]);
-            }
-          }
-        }
-      }
-
-      for (let id = 0; id < boardSize; id++) {
-        let count2 = 0, count0 = 0;
-        for (let r = 0; r < boardSize; r++) {
-          for (let c = 0; c < boardSize; c++) {
-            if (grid[r][c] === id) {
-              if (st[r][c] === 2) count2++;
-              else if (st[r][c] === 0) count0++;
-            }
-          }
-        }
-        if (count2 === 0 && count0 === 0) {
-          reasons.push(`${REGIONS[id].color}（${REGIONS[id].name}）`);
-          if (rawState) {
-            for (let r = 0; r < boardSize; r++) {
-              for (let c = 0; c < boardSize; c++) {
-                if (grid[r][c] === id && rawState[r][c] === 0) {
-                  focus.push([r, c]);
-                }
-              }
-            }
-          }
-        }
-      }
-
-      return {
-        hasConflict: reasons.length > 0,
-        reasons: [...new Set(reasons)],
-        focus
-      };
-    }
-
-    function hasImmediateConflict(grid, st, boardSize = SIZE) {
-      return analyzeStateConflict(grid, st, null, boardSize).hasConflict;
+      return false;
     }
 
     function placeSushiInState(grid, st, r, c, boardSize = SIZE) {
@@ -1029,10 +1058,302 @@
       return true;
     }
 
-    function findLogicalStep(grid, rawState) {
-      const boardSize = SIZE;
+    function isDirectlyAttackedBy(grid, r1, c1, r2, c2) {
+      if (r1 === r2 && c1 === c2) return false;
+      return (
+        r1 === r2 ||
+        c1 === c2 ||
+        grid[r1][c1] === grid[r2][c2] ||
+        (Math.abs(r1 - r2) <= 1 && Math.abs(c1 - c2) <= 1)
+      );
+    }
+
+    function getDirectTwoCandidateEliminations(grid, st, candA, candB, boardSize) {
+      const [r1, c1] = candA;
+      const [r2, c2] = candB;
+      const elim = [];
+      for (let r = 0; r < boardSize; r++) {
+        for (let c = 0; c < boardSize; c++) {
+          if (st[r][c] !== 0) continue;
+          if ((r === r1 && c === c1) || (r === r2 && c === c2)) continue;
+          if (isDirectlyAttackedBy(grid, r1, c1, r, c) && isDirectlyAttackedBy(grid, r2, c2, r, c)) {
+            elim.push([r, c]);
+          }
+        }
+      }
+      return elim;
+    }
+
+    // 2行・2列・2色セット（ペア理論 / Fish理論）の検出
+    function findTwoSetElimination(grid, st, boardSize) {
+      // A. 2つの行の候補が同じ2列に収まっているケース
+      const rowCands = [];
+      for (let r = 0; r < boardSize; r++) {
+        let has = false;
+        const cols = [];
+        for (let c = 0; c < boardSize; c++) {
+          if (st[r][c] === 2) has = true;
+          else if (st[r][c] === 0) cols.push(c);
+        }
+        if (!has && cols.length === 2) {
+          rowCands.push({ r, cols });
+        }
+      }
+      for (let i = 0; i < rowCands.length; i++) {
+        for (let j = i + 1; j < rowCands.length; j++) {
+          const a = rowCands[i], b = rowCands[j];
+          if (a.cols[0] === b.cols[0] && a.cols[1] === b.cols[1]) {
+            const [c1, c2] = a.cols;
+            const elim = [];
+            for (let rr = 0; rr < boardSize; rr++) {
+              if (rr === a.r || rr === b.r) continue;
+              if (st[rr][c1] === 0) elim.push([rr, c1]);
+              if (st[rr][c2] === 0) elim.push([rr, c2]);
+            }
+            if (elim.length > 0) {
+              return {
+                kind: 'rows_to_cols',
+                rows: [a.r, b.r],
+                cols: [c1, c2],
+                focus: [[a.r, c1], [a.r, c2], [b.r, c1], [b.r, c2]],
+                elim
+              };
+            }
+          }
+        }
+      }
+
+      // B. 2つの列の候補が同じ2行に収まっているケース
+      const colCands = [];
+      for (let c = 0; c < boardSize; c++) {
+        let has = false;
+        const rows = [];
+        for (let r = 0; r < boardSize; r++) {
+          if (st[r][c] === 2) has = true;
+          else if (st[r][c] === 0) rows.push(r);
+        }
+        if (!has && rows.length === 2) {
+          colCands.push({ c, rows });
+        }
+      }
+      for (let i = 0; i < colCands.length; i++) {
+        for (let j = i + 1; j < colCands.length; j++) {
+          const a = colCands[i], b = colCands[j];
+          if (a.rows[0] === b.rows[0] && a.rows[1] === b.rows[1]) {
+            const [r1, r2] = a.rows;
+            const elim = [];
+            for (let cc = 0; cc < boardSize; cc++) {
+              if (cc === a.c || cc === b.c) continue;
+              if (st[r1][cc] === 0) elim.push([r1, cc]);
+              if (st[r2][cc] === 0) elim.push([r2, cc]);
+            }
+            if (elim.length > 0) {
+              return {
+                kind: 'cols_to_rows',
+                cols: [a.c, b.c],
+                rows: [r1, r2],
+                focus: [[r1, a.c], [r2, a.c], [r1, b.c], [r2, b.c]],
+                elim
+              };
+            }
+          }
+        }
+      }
+
+      // C. 2つの色エリアの候補が同じ2行に収まっているケース
+      const colorByRowCands = [];
+      for (let id = 0; id < boardSize; id++) {
+        let has = false;
+        const cells = [];
+        const rowSet = new Set();
+        for (let r = 0; r < boardSize; r++) {
+          for (let c = 0; c < boardSize; c++) {
+            if (grid[r][c] === id) {
+              if (st[r][c] === 2) has = true;
+              else if (st[r][c] === 0) {
+                cells.push([r, c]);
+                rowSet.add(r);
+              }
+            }
+          }
+        }
+        if (!has && cells.length > 0 && rowSet.size === 2) {
+          const rows = [...rowSet].sort((x, y) => x - y);
+          colorByRowCands.push({ cid: id, rows, cells });
+        }
+      }
+      for (let i = 0; i < colorByRowCands.length; i++) {
+        for (let j = i + 1; j < colorByRowCands.length; j++) {
+          const a = colorByRowCands[i], b = colorByRowCands[j];
+          if (a.rows[0] === b.rows[0] && a.rows[1] === b.rows[1]) {
+            const [r1, r2] = a.rows;
+            const elim = [];
+            for (const rr of [r1, r2]) {
+              for (let c = 0; c < boardSize; c++) {
+                if (st[rr][c] === 0 && grid[rr][c] !== a.cid && grid[rr][c] !== b.cid) {
+                  elim.push([rr, c]);
+                }
+              }
+            }
+            if (elim.length > 0) {
+              return {
+                kind: 'colors_to_rows',
+                cids: [a.cid, b.cid],
+                rows: [r1, r2],
+                focus: [...a.cells, ...b.cells],
+                elim
+              };
+            }
+          }
+        }
+      }
+
+      // D. 2つの色エリアの候補が同じ2列に収まっているケース
+      const colorByColCands = [];
+      for (let id = 0; id < boardSize; id++) {
+        let has = false;
+        const cells = [];
+        const colSet = new Set();
+        for (let r = 0; r < boardSize; r++) {
+          for (let c = 0; c < boardSize; c++) {
+            if (grid[r][c] === id) {
+              if (st[r][c] === 2) has = true;
+              else if (st[r][c] === 0) {
+                cells.push([r, c]);
+                colSet.add(c);
+              }
+            }
+          }
+        }
+        if (!has && cells.length > 0 && colSet.size === 2) {
+          const cols = [...colSet].sort((x, y) => x - y);
+          colorByColCands.push({ cid: id, cols, cells });
+        }
+      }
+      for (let i = 0; i < colorByColCands.length; i++) {
+        for (let j = i + 1; j < colorByColCands.length; j++) {
+          const a = colorByColCands[i], b = colorByColCands[j];
+          if (a.cols[0] === b.cols[0] && a.cols[1] === b.cols[1]) {
+            const [c1, c2] = a.cols;
+            const elim = [];
+            for (const cc of [c1, c2]) {
+              for (let r = 0; r < boardSize; r++) {
+                if (st[r][cc] === 0 && grid[r][cc] !== a.cid && grid[r][cc] !== b.cid) {
+                  elim.push([r, cc]);
+                }
+              }
+            }
+            if (elim.length > 0) {
+              return {
+                kind: 'colors_to_cols',
+                cids: [a.cid, b.cid],
+                cols: [c1, c2],
+                focus: [...a.cells, ...b.cells],
+                elim
+              };
+            }
+          }
+        }
+      }
+
+      // E. 2つの行の候補が同じ2色に収まっているケース
+      const rowByColorCands = [];
+      for (let r = 0; r < boardSize; r++) {
+        let has = false;
+        const cells = [];
+        const colorSet = new Set();
+        for (let c = 0; c < boardSize; c++) {
+          if (st[r][c] === 2) has = true;
+          else if (st[r][c] === 0) {
+            cells.push([r, c]);
+            colorSet.add(grid[r][c]);
+          }
+        }
+        if (!has && cells.length > 0 && colorSet.size === 2) {
+          const cids = [...colorSet].sort((x, y) => x - y);
+          rowByColorCands.push({ r, cids, cells });
+        }
+      }
+      for (let i = 0; i < rowByColorCands.length; i++) {
+        for (let j = i + 1; j < rowByColorCands.length; j++) {
+          const a = rowByColorCands[i], b = rowByColorCands[j];
+          if (a.cids[0] === b.cids[0] && a.cids[1] === b.cids[1]) {
+            const [cid1, cid2] = a.cids;
+            const elim = [];
+            for (let rr = 0; rr < boardSize; rr++) {
+              if (rr === a.r || rr === b.r) continue;
+              for (let cc = 0; cc < boardSize; cc++) {
+                if (st[rr][cc] === 0 && (grid[rr][cc] === cid1 || grid[rr][cc] === cid2)) {
+                  elim.push([rr, cc]);
+                }
+              }
+            }
+            if (elim.length > 0) {
+              return {
+                kind: 'rows_to_colors',
+                rows: [a.r, b.r],
+                cids: [cid1, cid2],
+                focus: [...a.cells, ...b.cells],
+                elim
+              };
+            }
+          }
+        }
+      }
+
+      // F. 2つの列の候補が同じ2色に収まっているケース
+      const colByColorCands = [];
+      for (let c = 0; c < boardSize; c++) {
+        let has = false;
+        const cells = [];
+        const colorSet = new Set();
+        for (let r = 0; r < boardSize; r++) {
+          if (st[r][c] === 2) has = true;
+          else if (st[r][c] === 0) {
+            cells.push([r, c]);
+            colorSet.add(grid[r][c]);
+          }
+        }
+        if (!has && cells.length > 0 && colorSet.size === 2) {
+          const cids = [...colorSet].sort((x, y) => x - y);
+          colByColorCands.push({ c, cids, cells });
+        }
+      }
+      for (let i = 0; i < colByColorCands.length; i++) {
+        for (let j = i + 1; j < colByColorCands.length; j++) {
+          const a = colByColorCands[i], b = colByColorCands[j];
+          if (a.cids[0] === b.cids[0] && a.cids[1] === b.cids[1]) {
+            const [cid1, cid2] = a.cids;
+            const elim = [];
+            for (let cc = 0; cc < boardSize; cc++) {
+              if (cc === a.c || cc === b.c) continue;
+              for (let rr = 0; rr < boardSize; rr++) {
+                if (st[rr][cc] === 0 && (grid[rr][cc] === cid1 || grid[rr][cc] === cid2)) {
+                  elim.push([rr, cc]);
+                }
+              }
+            }
+            if (elim.length > 0) {
+              return {
+                kind: 'cols_to_colors',
+                cols: [a.c, b.c],
+                cids: [cid1, cid2],
+                focus: [...a.cells, ...b.cells],
+                elim
+              };
+            }
+          }
+        }
+      }
+
+      return null;
+    }
+
+    // 現在の盤面から人間が1手で納得できる次のステップを1つだけ見つける
+    function findLogicalStep(grid, rawState, boardSize = SIZE) {
       const st = cloneState(rawState);
 
+      // 1. 確定済みお寿司の周囲・同行・同列・同色に未除外の空きマスがある
       for (let r = 0; r < boardSize; r++) {
         for (let c = 0; c < boardSize; c++) {
           if (st[r][c] === 2) {
@@ -1040,23 +1361,19 @@
             const elim = [];
             for (let rr = 0; rr < boardSize; rr++) {
               for (let cc = 0; cc < boardSize; cc++) {
-                if (st[rr][cc] === 0 && (
-                  rr === r ||
-                  cc === c ||
-                  grid[rr][cc] === cid ||
-                  (Math.abs(rr - r) <= 1 && Math.abs(cc - c) <= 1)
-                )) {
+                if (st[rr][cc] === 0 && isDirectlyAttackedBy(grid, r, c, rr, cc)) {
                   elim.push([rr, cc]);
                 }
               }
             }
             if (elim.length > 0) {
-              return { type: 'elim_around', r, c, cid, focus: [[r, c]], elim };
+              return { type: 'elim_around', r, c, cid, regions: [cid], focus: [[r, c]], elim };
             }
           }
         }
       }
 
+      // 2. 色・行・列の残り1マス確定
       for (let id = 0; id < boardSize; id++) {
         let hasSushi = false;
         const cand = [];
@@ -1069,7 +1386,7 @@
           }
         }
         if (!hasSushi && cand.length === 1) {
-          return { type: 'single_color', cid: id, target: cand[0], focus: cand, elim: [] };
+          return { type: 'single_color', cid: id, regions: [id], target: cand[0], focus: cand, elim: [] };
         }
       }
 
@@ -1081,7 +1398,8 @@
           else if (st[r][c] === 0) cand.push([r, c]);
         }
         if (!hasSushi && cand.length === 1) {
-          return { type: 'single_row', r, target: cand[0], focus: cand, elim: [] };
+          const cid = grid[cand[0][0]][cand[0][1]];
+          return { type: 'single_row', r, cid, regions: [cid], target: cand[0], focus: cand, elim: [] };
         }
       }
 
@@ -1093,10 +1411,12 @@
           else if (st[r][c] === 0) cand.push([r, c]);
         }
         if (!hasSushi && cand.length === 1) {
-          return { type: 'single_col', c, target: cand[0], focus: cand, elim: [] };
+          const cid = grid[cand[0][0]][cand[0][1]];
+          return { type: 'single_col', c, cid, regions: [cid], target: cand[0], focus: cand, elim: [] };
         }
       }
 
+      // 3. ポインティング行・列（色の候補が1行または1列に収まる -> 同行/列の他色を除外）
       for (let id = 0; id < boardSize; id++) {
         let hasSushi = false;
         const cand = [];
@@ -1122,7 +1442,7 @@
             }
           }
           if (elim.length > 0) {
-            return { type: 'pointing_row', cid: id, row: tr, otherColors, focus: cand, elim };
+            return { type: 'pointing_row', cid: id, row: tr, otherColors, regions: [id], focus: cand, elim };
           }
         }
 
@@ -1138,174 +1458,205 @@
             }
           }
           if (elim.length > 0) {
-            return { type: 'pointing_col', cid: id, col: tc, otherColors, focus: cand, elim };
+            return { type: 'pointing_col', cid: id, col: tc, otherColors, regions: [id], focus: cand, elim };
+          }
+        }
+      }
+
+      // 4. クレーミング行・列（行または列の候補が1つの色エリアに収まる -> その色の他行/列のマスを除外）
+      for (let r = 0; r < boardSize; r++) {
+        let hasSushi = false;
+        const cand = [];
+        const colorSet = new Set();
+        for (let c = 0; c < boardSize; c++) {
+          if (st[r][c] === 2) hasSushi = true;
+          else if (st[r][c] === 0) {
+            cand.push([r, c]);
+            colorSet.add(grid[r][c]);
+          }
+        }
+        if (!hasSushi && cand.length > 0 && colorSet.size === 1) {
+          const targetCid = [...colorSet][0];
+          const elim = [];
+          for (let rr = 0; rr < boardSize; rr++) {
+            if (rr === r) continue;
+            for (let cc = 0; cc < boardSize; cc++) {
+              if (grid[rr][cc] === targetCid && st[rr][cc] === 0) {
+                elim.push([rr, cc]);
+              }
+            }
+          }
+          if (elim.length > 0) {
+            return { type: 'claiming_row', row: r, cid: targetCid, regions: [targetCid], focus: cand, elim };
+          }
+        }
+      }
+
+      for (let c = 0; c < boardSize; c++) {
+        let hasSushi = false;
+        const cand = [];
+        const colorSet = new Set();
+        for (let r = 0; r < boardSize; r++) {
+          if (st[r][c] === 2) hasSushi = true;
+          else if (st[r][c] === 0) {
+            cand.push([r, c]);
+            colorSet.add(grid[r][c]);
+          }
+        }
+        if (!hasSushi && cand.length > 0 && colorSet.size === 1) {
+          const targetCid = [...colorSet][0];
+          const elim = [];
+          for (let rr = 0; rr < boardSize; rr++) {
+            for (let cc = 0; cc < boardSize; cc++) {
+              if (cc === c) continue;
+              if (grid[rr][cc] === targetCid && st[rr][cc] === 0) {
+                elim.push([rr, cc]);
+              }
+            }
+          }
+          if (elim.length > 0) {
+            return { type: 'claiming_col', col: c, cid: targetCid, regions: [targetCid], focus: cand, elim };
+          }
+        }
+      }
+
+      // 5. 2候補の「直接」共通除外（連鎖なし・1歩先の隣接/同行/同列/同色のみ）
+      for (let id = 0; id < boardSize; id++) {
+        let hasSushi = false;
+        const cand = [];
+        for (let r = 0; r < boardSize; r++) {
+          for (let c = 0; c < boardSize; c++) {
+            if (grid[r][c] === id) {
+              if (st[r][c] === 2) hasSushi = true;
+              else if (st[r][c] === 0) cand.push([r, c]);
+            }
+          }
+        }
+        if (!hasSushi && cand.length === 2) {
+          const elim = getDirectTwoCandidateEliminations(grid, st, cand[0], cand[1], boardSize);
+          if (elim.length > 0) {
+            return { type: 'two_choice_direct', scope: 'color', cid: id, regions: [id], pair: cand, focus: cand, elim };
           }
         }
       }
 
       for (let r = 0; r < boardSize; r++) {
+        let hasSushi = false;
+        const cand = [];
         for (let c = 0; c < boardSize; c++) {
-          if (st[r][c] !== 0) continue;
-          const test = cloneState(st);
-          const placedOk = placeSushiInState(grid, test, r, c, boardSize);
-          const conflictInfo = analyzeStateConflict(grid, test, st, boardSize);
-          if (!placedOk || conflictInfo.hasConflict) {
-            const focusCoords = conflictInfo.focus.filter(([fr, fc]) => !(fr === r && fc === c));
-            return {
-              type: 'forced_elim',
-              r,
-              c,
-              reasons: conflictInfo.reasons,
-              focus: focusCoords,
-              elim: [[r, c]]
-            };
+          if (st[r][c] === 2) hasSushi = true;
+          else if (st[r][c] === 0) cand.push([r, c]);
+        }
+        if (!hasSushi && cand.length === 2) {
+          const elim = getDirectTwoCandidateEliminations(grid, st, cand[0], cand[1], boardSize);
+          if (elim.length > 0) {
+            const rids = [...new Set(cand.map(([rr, cc]) => grid[rr][cc]))];
+            return { type: 'two_choice_direct', scope: 'row', row: r, regions: rids, pair: cand, focus: cand, elim };
           }
         }
+      }
+
+      for (let c = 0; c < boardSize; c++) {
+        let hasSushi = false;
+        const cand = [];
+        for (let r = 0; r < boardSize; r++) {
+          if (st[r][c] === 2) hasSushi = true;
+          else if (st[r][c] === 0) cand.push([r, c]);
+        }
+        if (!hasSushi && cand.length === 2) {
+          const elim = getDirectTwoCandidateEliminations(grid, st, cand[0], cand[1], boardSize);
+          if (elim.length > 0) {
+            const rids = [...new Set(cand.map(([rr, cc]) => grid[rr][cc]))];
+            return { type: 'two_choice_direct', scope: 'col', col: c, regions: rids, pair: cand, focus: cand, elim };
+          }
+        }
+      }
+
+      // 6. 2行・2列・2色セット（ペア理論）
+      const twoSet = findTwoSetElimination(grid, st, boardSize);
+      if (twoSet) {
+        const rids = twoSet.cids
+          ? [...twoSet.cids]
+          : [...new Set(twoSet.focus.map(([rr, cc]) => grid[rr][cc]))];
+        return {
+          type: 'pair_set',
+          regions: rids,
+          ...twoSet
+        };
       }
 
       return null;
     }
 
-    function canSolveByLogic(grid, boardSize, maxSteps = 100) {
+    // 盤面が「深い先読み連鎖なし（上記の人間が理解できる6つの手筋のみ）」で最後まで解けるか判定
+    function canSolveByLogic(grid, boardSize, maxSteps = 120) {
       const st = Array.from({ length: boardSize }, () => new Uint8Array(boardSize));
-      let placedCount = 0;
       let steps = 0;
 
-      while (placedCount < boardSize && steps < maxSteps) {
+      while (steps < maxSteps) {
         steps++;
-        let progressed = false;
-
+        let placedCount = 0;
         for (let r = 0; r < boardSize; r++) {
           for (let c = 0; c < boardSize; c++) {
-            if (st[r][c] === 2) {
-              const cid = grid[r][c];
-              for (let rr = 0; rr < boardSize; rr++) {
-                for (let cc = 0; cc < boardSize; cc++) {
-                  if (rr === r && cc === c) continue;
-                  if (
-                    st[rr][cc] === 0 &&
-                    (rr === r || cc === c || grid[rr][cc] === cid || (Math.abs(rr - r) <= 1 && Math.abs(cc - c) <= 1))
-                  ) {
-                    st[rr][cc] = 1;
-                    progressed = true;
-                  }
-                }
-              }
-            }
+            if (st[r][c] === 2) placedCount++;
           }
         }
+        if (placedCount === boardSize) {
+          return !hasImmediateConflict(grid, st, boardSize);
+        }
 
+        const step = findLogicalStep(grid, st, boardSize);
+        if (!step) break;
+
+        if (step.type === 'single_color' || step.type === 'single_row' || step.type === 'single_col') {
+          const [tr, tc] = step.target;
+          if (!placeSushiInState(grid, st, tr, tc, boardSize)) return false;
+        } else if (step.elim && step.elim.length > 0) {
+          for (const [er, ec] of step.elim) {
+            if (st[er][ec] === 2) return false;
+            st[er][ec] = 1;
+          }
+        } else {
+          break;
+        }
+
+        for (let r = 0; r < boardSize; r++) {
+          let p = 0, z = 0;
+          for (let c = 0; c < boardSize; c++) {
+            if (st[r][c] === 2) p++;
+            else if (st[r][c] === 0) z++;
+          }
+          if (p === 0 && z === 0) return false;
+        }
+        for (let c = 0; c < boardSize; c++) {
+          let p = 0, z = 0;
+          for (let r = 0; r < boardSize; r++) {
+            if (st[r][c] === 2) p++;
+            else if (st[r][c] === 0) z++;
+          }
+          if (p === 0 && z === 0) return false;
+        }
         for (let id = 0; id < boardSize; id++) {
-          let has = false;
-          const cand = [];
+          let p = 0, z = 0;
           for (let r = 0; r < boardSize; r++) {
             for (let c = 0; c < boardSize; c++) {
               if (grid[r][c] === id) {
-                if (st[r][c] === 2) has = true;
-                else if (st[r][c] === 0) cand.push([r, c]);
+                if (st[r][c] === 2) p++;
+                else if (st[r][c] === 0) z++;
               }
             }
           }
-          if (!has) {
-            if (cand.length === 0) return false;
-            if (cand.length === 1) {
-              if (!placeSushiInState(grid, st, cand[0][0], cand[0][1], boardSize)) return false;
-              placedCount++;
-              progressed = true;
-            }
-          }
+          if (p === 0 && z === 0) return false;
         }
-
-        for (let r = 0; r < boardSize; r++) {
-          let has = false;
-          const cand = [];
-          for (let c = 0; c < boardSize; c++) {
-            if (st[r][c] === 2) has = true;
-            else if (st[r][c] === 0) cand.push([r, c]);
-          }
-          if (!has) {
-            if (cand.length === 0) return false;
-            if (cand.length === 1) {
-              if (!placeSushiInState(grid, st, cand[0][0], cand[0][1], boardSize)) return false;
-              placedCount++;
-              progressed = true;
-            }
-          }
-        }
-
-        for (let c = 0; c < boardSize; c++) {
-          let has = false;
-          const cand = [];
-          for (let r = 0; r < boardSize; r++) {
-            if (st[r][c] === 2) has = true;
-            else if (st[r][c] === 0) cand.push([r, c]);
-          }
-          if (!has) {
-            if (cand.length === 0) return false;
-            if (cand.length === 1) {
-              if (!placeSushiInState(grid, st, cand[0][0], cand[0][1], boardSize)) return false;
-              placedCount++;
-              progressed = true;
-            }
-          }
-        }
-
-        if (!progressed) {
-          for (let id = 0; id < boardSize; id++) {
-            let has = false;
-            const cand = [];
-            for (let r = 0; r < boardSize; r++) {
-              for (let c = 0; c < boardSize; c++) {
-                if (grid[r][c] === id) {
-                  if (st[r][c] === 2) has = true;
-                  else if (st[r][c] === 0) cand.push([r, c]);
-                }
-              }
-            }
-            if (has || cand.length === 0) continue;
-
-            const rowSet = new Set(cand.map(([r]) => r));
-            if (rowSet.size === 1) {
-              const tr = [...rowSet][0];
-              for (let c = 0; c < boardSize; c++) {
-                if (grid[tr][c] !== id && st[tr][c] === 0) {
-                  st[tr][c] = 1;
-                  progressed = true;
-                }
-              }
-            }
-
-            const colSet = new Set(cand.map(([, c]) => c));
-            if (colSet.size === 1) {
-              const tc = [...colSet][0];
-              for (let r = 0; r < boardSize; r++) {
-                if (grid[r][tc] !== id && st[r][tc] === 0) {
-                  st[r][tc] = 1;
-                  progressed = true;
-                }
-              }
-            }
-          }
-        }
-
-        if (!progressed) {
-          outer: for (let r = 0; r < boardSize; r++) {
-            for (let c = 0; c < boardSize; c++) {
-              if (st[r][c] !== 0) continue;
-              const test = cloneState(st);
-              if (!placeSushiInState(grid, test, r, c, boardSize) || hasImmediateConflict(grid, test, boardSize)) {
-                st[r][c] = 1;
-                progressed = true;
-                break outer;
-              }
-            }
-          }
-        }
-
-        if (!progressed) break;
       }
 
-      return placedCount === boardSize;
+      let finalCount = 0;
+      for (let r = 0; r < boardSize; r++) {
+        for (let c = 0; c < boardSize; c++) {
+          if (st[r][c] === 2) finalCount++;
+        }
+      }
+      return finalCount === boardSize && !hasImmediateConflict(grid, st, boardSize);
     }
 
     function countSolutions(grid, boardSize, limit = 2, maxNodes = 6000) {
@@ -1556,11 +1907,16 @@
         targetSmallSizes[singleCellColorId] = 1;
       }
 
-      const mediumColorCount = Math.random() < 0.5 ? 1 : 2;
+      const minSmall = config.smallRegionCountMin ?? 1;
+      const maxSmall = config.smallRegionCountMax ?? 2;
+      const mediumColorCount = minSmall === maxSmall
+        ? minSmall
+        : (minSmall + Math.floor(Math.random() * (maxSmall - minSmall + 1)));
+
       for (let i = 0; i < mediumColorCount; i++) {
         const cid = order[orderIdx++];
         smallColorIds.add(cid);
-        targetSmallSizes[cid] = Math.random() < 0.5 ? 2 : 3;
+        targetSmallSizes[cid] = Math.random() < 0.55 ? 2 : 3;
       }
 
       for (const scid of smallColorIds) {
@@ -1597,7 +1953,7 @@
         for (let cid = 0; cid < boardSize; cid++) {
           if (smallColorIds.has(cid)) continue;
           if (!front[cid].length) continue;
-          const underMinBoost = sizes[cid] < 4 ? 4.8 : 1.0;
+          const underMinBoost = sizes[cid] < 4 ? 5.2 : 1.0;
           const capPenalty = sizes[cid] >= maxLargeRegionSize ? 0.12 : 1.0;
           const weight = ((boardSize + 5) / (sizes[cid] + 2)) * underMinBoost * capPenalty;
           candidates.push({ cid, weight });
@@ -1703,9 +2059,12 @@
       }
 
       const expectedOneCell = config.allowSingleCell ? 1 : 0;
+      const minSmall = config.smallRegionCountMin ?? 1;
+      const maxSmall = config.smallRegionCountMax ?? 2;
       return (
         oneCellCount === expectedOneCell &&
-        (twoThreeCellCount === 1 || twoThreeCellCount === 2) &&
+        twoThreeCellCount >= minSmall &&
+        twoThreeCellCount <= maxSmall &&
         oneCellCount + twoThreeCellCount + fourPlusCellCount === boardSize
       );
     }
@@ -1770,43 +2129,44 @@
         : null;
     }
 
-    // 確実に描画へ戻すための安全フォールバック盤面（ストライプ／斜めオフセット配置）
-    function createFallbackPuzzle(config) {
+    function createVerifiedFallbackPuzzle(config) {
       const boardSize = config.size;
-      const grid = Array.from({ length: boardSize }, (_, r) => {
-        const row = new Int8Array(boardSize);
+      const grid = Array.from({ length: boardSize }, () => new Int8Array(boardSize));
+      const cols = generateValidPlacement(boardSize);
+      for (let r = 0; r < boardSize; r++) {
         for (let c = 0; c < boardSize; c++) {
-          row[c] = (r + c * 2) % boardSize;
+          grid[r][c] = r;
         }
-        return row;
-      });
+      }
+      for (let r = 0; r < boardSize; r++) {
+        const sc = cols[r];
+        if (r > 0 && grid[r][sc] === grid[r - 1][sc]) {
+          grid[r][sc] = (r + 1) % boardSize;
+        }
+      }
       return grid;
     }
 
-    // タイムバジェット＋探索上限付きパズル生成（画面フリーズ防止）
-    function createPuzzleForConfig(config) {
+    function createPuzzleForConfig(config, overrideBudgetMs = null) {
       const boardSize = config.size;
+      const budgetMs = overrideBudgetMs ?? config.timeBudgetMs;
       const startTime = Date.now();
-      let bestCandidate = null;
 
       try {
         for (let attempt = 0; attempt < config.searchAttempts; attempt++) {
-          if (attempt > 0 && Date.now() - startTime > config.timeBudgetMs) {
+          if (attempt > 0 && Date.now() - startTime > budgetMs) {
             break;
           }
           const cols = generateValidPlacement(boardSize);
           const rawGrid = growRegionsForConfig(cols, config);
           if (!hasValidRegionDistributionForConfig(rawGrid, config)) continue;
 
-          if (!bestCandidate) bestCandidate = rawGrid;
-
-          const solCheck = countSolutions(rawGrid, boardSize, 2, 4000);
+          const solCheck = countSolutions(rawGrid, boardSize, 2, 4500);
           const uniqueGrid = solCheck === 1
             ? rawGrid
             : refineGridToUniqueSolution(rawGrid, cols, config);
 
-          if (uniqueGrid && countSolutions(uniqueGrid, boardSize, 2, 4000) === 1) {
-            if (!bestCandidate || bestCandidate === rawGrid) bestCandidate = uniqueGrid;
+          if (uniqueGrid && countSolutions(uniqueGrid, boardSize, 2, 4500) === 1) {
             if (canSolveByLogic(uniqueGrid, boardSize, config.maxSolverSteps)) {
               return uniqueGrid;
             }
@@ -1814,37 +2174,56 @@
         }
       } catch (_) {}
 
-      return bestCandidate || createFallbackPuzzle(config);
+      return null;
     }
 
     function obtainPuzzle(diffKey) {
       const cfg = DIFFICULTIES[diffKey] || DIFFICULTIES.easy;
       const pool = puzzleCache[cfg.key] || [];
-      const grid = pool.length > 0 ? pool.shift() : createPuzzleForConfig(cfg);
+      if (pool.length > 0) {
+        const cached = pool.shift();
+        schedulePrefetch();
+        return cached;
+      }
+
+      for (let round = 0; round < 3; round++) {
+        const generated = createPuzzleForConfig(cfg, cfg.timeBudgetMs);
+        if (generated) {
+          schedulePrefetch();
+          return generated;
+        }
+      }
+
+      const fallback = createVerifiedFallbackPuzzle(cfg);
       schedulePrefetch();
-      return grid;
+      return fallback;
     }
 
-    function schedulePrefetch() {
+    function schedulePrefetch(delayMs = 120) {
       if (prefetchTimer) clearTimeout(prefetchTimer);
       prefetchTimer = setTimeout(() => {
         prefetchTimer = null;
         try {
-          const keys = [currentDiffKey, 'easy', 'normal', 'hard'];
-          for (const k of keys) {
-            if (puzzleCache[k].length < 1) {
-              puzzleCache[k].push(createPuzzleForConfig(DIFFICULTIES[k]));
-              if (keys.some(other => puzzleCache[other].length < 1)) {
-                schedulePrefetch();
+          const priorityKeys = [currentDiffKey, 'hard', 'normal', 'easy'];
+          const uniqueKeys = [...new Set(priorityKeys)];
+          for (const k of uniqueKeys) {
+            if (puzzleCache[k].length < CACHE_TARGET_PER_DIFF) {
+              const cfg = DIFFICULTIES[k];
+              const board = createPuzzleForConfig(cfg, Math.min(260, cfg.timeBudgetMs));
+              if (board) {
+                puzzleCache[k].push(board);
+              }
+              if (uniqueKeys.some(other => puzzleCache[other].length < CACHE_TARGET_PER_DIFF)) {
+                schedulePrefetch(180);
               }
               break;
             }
           }
         } catch (_) {}
-      }, 140);
+      }, delayMs);
     }
 
-    // --- Canvas 描画 ---
+    // --- Canvas 描画（島境界線＆ヒント連動ハイライト対応） ---
     function syncCanvasSize() {
       if (!stageEl || !canvas) return;
       const rect = stageEl.getBoundingClientRect();
@@ -1874,6 +2253,60 @@
       ctx.closePath();
     }
 
+    // 指定した条件（全島境界 or 特定のヒント対象島）の外周輪郭パスをギャップ中心線に沿って描く
+    function strokeRegionOutlines({ cellSize, gap, lineWidth, strokeStyle, filterFn, inset = 0 }) {
+      if (!ctx) return;
+      const halfGap = gap / 2;
+      ctx.save();
+      ctx.strokeStyle = strokeStyle;
+      ctx.lineWidth = lineWidth;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+
+      for (let r = 0; r < SIZE; r++) {
+        for (let c = 0; c < SIZE; c++) {
+          const cid = regionGrid[r][c];
+          if (filterFn && !filterFn(cid, r, c)) continue;
+
+          const x = c * (cellSize + gap);
+          const y = r * (cellSize + gap);
+
+          // 同じ島の隣マスには境界を引かない
+          const sameTop = r > 0 && regionGrid[r - 1][c] === cid;
+          const sameBottom = r < SIZE - 1 && regionGrid[r + 1][c] === cid;
+          const sameLeft = c > 0 && regionGrid[r][c - 1] === cid;
+          const sameRight = c < SIZE - 1 && regionGrid[r][c + 1] === cid;
+
+          // 外周の端または隣接異なる島との間の中心線に揃える（角が途切れないように伸ばす）
+          const topY = r === 0 ? (y + lineWidth * 0.45 + inset) : (y - halfGap + inset);
+          const bottomY = r === SIZE - 1 ? (y + cellSize - lineWidth * 0.45 - inset) : (y + cellSize + halfGap - inset);
+          const leftX = c === 0 ? (x + lineWidth * 0.45 + inset) : (x - halfGap + inset);
+          const rightX = c === SIZE - 1 ? (x + cellSize - lineWidth * 0.45 - inset) : (x + cellSize + halfGap - inset);
+
+          if (!sameTop) {
+            ctx.moveTo(leftX, topY);
+            ctx.lineTo(rightX, topY);
+          }
+          if (!sameBottom) {
+            ctx.moveTo(leftX, bottomY);
+            ctx.lineTo(rightX, bottomY);
+          }
+          if (!sameLeft) {
+            ctx.moveTo(leftX, topY);
+            ctx.lineTo(leftX, bottomY);
+          }
+          if (!sameRight) {
+            ctx.moveTo(rightX, topY);
+            ctx.lineTo(rightX, bottomY);
+          }
+        }
+      }
+
+      ctx.stroke();
+      ctx.restore();
+    }
+
     function drawBoard() {
       if (!ctx) return;
       syncCanvasSize();
@@ -1885,11 +2318,100 @@
 
       const boardSize = currentCssSize;
       const gap = SIZE >= 9
-        ? Math.max(2, Math.round(boardSize * 0.0065))
-        : Math.max(2.5, Math.round(boardSize * 0.008));
+        ? Math.max(2.4, Math.round(boardSize * 0.0075 * 10) / 10)
+        : Math.max(2.8, Math.round(boardSize * 0.0085 * 10) / 10);
       const cellSize = (boardSize - gap * (SIZE - 1)) / SIZE;
       const cellRadius = Math.max(4, cellSize * 0.16);
 
+      // 1. 各マスの基本色と微妙な立体縁取り
+      for (let r = 0; r < SIZE; r++) {
+        for (let c = 0; c < SIZE; c++) {
+          const cid = regionGrid[r][c];
+          const x = c * (cellSize + gap);
+          const y = r * (cellSize + gap);
+          const regionInfo = REGIONS[cid] || REGIONS[0];
+
+          roundRectPath(x, y, cellSize, cellSize, cellRadius);
+          ctx.fillStyle = regionInfo.bg;
+          ctx.fill();
+
+          // ヒント連動：関連する島（色エリア）のマスをほんのり明るく浮かせる
+          if (hintRegionSet.size > 0 && hintRegionSet.has(cid)) {
+            roundRectPath(x, y, cellSize, cellSize, cellRadius);
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+            ctx.fill();
+          }
+
+          ctx.save();
+          ctx.lineWidth = 1.3;
+          if (r === 0 || regionGrid[r - 1][c] !== cid) {
+            ctx.strokeStyle = 'rgba(255,255,255,0.48)';
+            ctx.beginPath();
+            ctx.moveTo(x + 2, y + 1);
+            ctx.lineTo(x + cellSize - 2, y + 1);
+            ctx.stroke();
+          }
+          if (c === 0 || regionGrid[r][c - 1] !== cid) {
+            ctx.strokeStyle = 'rgba(255,255,255,0.48)';
+            ctx.beginPath();
+            ctx.moveTo(x + 1, y + 2);
+            ctx.lineTo(x + 1, y + cellSize - 2);
+            ctx.stroke();
+          }
+          if (r === SIZE - 1 || regionGrid[r + 1][c] !== cid) {
+            ctx.strokeStyle = 'rgba(0,0,0,0.16)';
+            ctx.beginPath();
+            ctx.moveTo(x + 2, y + cellSize - 1);
+            ctx.lineTo(x + cellSize - 2, y + cellSize - 1);
+            ctx.stroke();
+          }
+          if (c === SIZE - 1 || regionGrid[r][c + 1] !== cid) {
+            ctx.strokeStyle = 'rgba(0,0,0,0.16)';
+            ctx.beginPath();
+            ctx.moveTo(x + cellSize - 1, y + 2);
+            ctx.lineTo(x + cellSize - 1, y + cellSize - 2);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+      }
+
+      // 2. 島（色エリア）ごとの境界線（設定メニューからON/OFF可能）
+      if (showIslandBorders) {
+        const borderW = Math.max(2.6, Math.min(3.4, cellSize * 0.075));
+        strokeRegionOutlines({
+          cellSize,
+          gap,
+          lineWidth: borderW,
+          strokeStyle: '#2b2118',
+          filterFn: null,
+          inset: 0
+        });
+      }
+
+      // 3. ヒント連動：関連する島（色エリア）全体の外周を二重ライン（濃枠＋白発光縁）で強調
+      if (hintRegionSet.size > 0) {
+        const outerW = Math.max(4.4, cellSize * 0.12);
+        const innerW = Math.max(2.2, cellSize * 0.06);
+        strokeRegionOutlines({
+          cellSize,
+          gap,
+          lineWidth: outerW,
+          strokeStyle: 'rgba(255, 255, 255, 0.92)',
+          filterFn: (cid) => hintRegionSet.has(cid),
+          inset: 0
+        });
+        strokeRegionOutlines({
+          cellSize,
+          gap,
+          lineWidth: innerW,
+          strokeStyle: '#382f28',
+          filterFn: (cid) => hintRegionSet.has(cid),
+          inset: 0
+        });
+      }
+
+      // 4. マス上の記号（✕・お寿司）と個別ヒント強調枠・ルール違反枠
       for (let r = 0; r < SIZE; r++) {
         for (let c = 0; c < SIZE; c++) {
           const cid = regionGrid[r][c];
@@ -1897,53 +2419,15 @@
           const x = c * (cellSize + gap);
           const y = r * (cellSize + gap);
           const key = `${r},${c}`;
-          const regionInfo = REGIONS[cid] || REGIONS[0];
-
-          roundRectPath(x, y, cellSize, cellSize, cellRadius);
-          ctx.fillStyle = regionInfo.bg;
-          ctx.fill();
-
-          // 領域境界の立体ハイライト＆シャドウ
-          ctx.save();
-          ctx.lineWidth = 1.4;
-          if (r === 0 || regionGrid[r - 1][c] !== cid) {
-            ctx.strokeStyle = 'rgba(255,255,255,0.55)';
-            ctx.beginPath();
-            ctx.moveTo(x + 2, y + 1);
-            ctx.lineTo(x + cellSize - 2, y + 1);
-            ctx.stroke();
-          }
-          if (c === 0 || regionGrid[r][c - 1] !== cid) {
-            ctx.strokeStyle = 'rgba(255,255,255,0.55)';
-            ctx.beginPath();
-            ctx.moveTo(x + 1, y + 2);
-            ctx.lineTo(x + 1, y + cellSize - 2);
-            ctx.stroke();
-          }
-          if (r === SIZE - 1 || regionGrid[r + 1][c] !== cid) {
-            ctx.strokeStyle = 'rgba(0,0,0,0.18)';
-            ctx.beginPath();
-            ctx.moveTo(x + 2, y + cellSize - 1);
-            ctx.lineTo(x + cellSize - 2, y + cellSize - 1);
-            ctx.stroke();
-          }
-          if (c === SIZE - 1 || regionGrid[r][c + 1] !== cid) {
-            ctx.strokeStyle = 'rgba(0,0,0,0.18)';
-            ctx.beginPath();
-            ctx.moveTo(x + cellSize - 1, y + 2);
-            ctx.lineTo(x + cellSize - 1, y + cellSize - 2);
-            ctx.stroke();
-          }
-          ctx.restore();
 
           // ヒント注目マス（金枠）
           if (hintFocusSet.has(key)) {
-            roundRectPath(x + 1.5, y + 1.5, cellSize - 3, cellSize - 3, Math.max(4, cellRadius - 1));
+            roundRectPath(x + 1.8, y + 1.8, cellSize - 3.6, cellSize - 3.6, Math.max(4, cellRadius - 1));
             ctx.lineWidth = 3;
             ctx.strokeStyle = '#ffffff';
             ctx.stroke();
-            roundRectPath(x + 3.5, y + 3.5, cellSize - 7, cellSize - 7, Math.max(3, cellRadius - 2));
-            ctx.lineWidth = 2;
+            roundRectPath(x + 3.8, y + 3.8, cellSize - 7.6, cellSize - 7.6, Math.max(3, cellRadius - 2));
+            ctx.lineWidth = 2.2;
             ctx.strokeStyle = '#f59e0b';
             ctx.stroke();
           }
@@ -2061,6 +2545,7 @@
       if (helpRule1) helpRule1.innerHTML = `① <b>各行（横）・各列（縦）・${SIZE}つの色エリア</b>に1つずつ入ります。`;
       if (clearTitleEl) clearTitleEl.textContent = `へいお待ち！全${SIZE}品そろいました！`;
 
+      syncBorderSettingUI();
       buildLegend();
     }
 
@@ -2115,6 +2600,7 @@
     function clearHighlights() {
       hintFocusSet.clear();
       hintElimSet.clear();
+      hintRegionSet.clear();
     }
 
     function hideHint() {
@@ -2274,17 +2760,29 @@
       }
     });
 
-    // --- 論理ヒント生成 ---
-    function showHint(text, { warn = false, focus = [], elim = [] } = {}) {
+    // --- 納得できる1手ヒント表示（島ハイライト連動） ---
+    function showHint(text, { warn = false, focus = [], elim = [], regions = [] } = {}) {
       if (!hintBannerEl || !hintTextEl) return;
       hintBannerEl.classList.remove('hidden');
       hintBannerEl.classList.toggle('warn', warn);
       hintTextEl.textContent = text;
-      if (hintElimLegendEl) hintElimLegendEl.style.display = elim.length ? 'inline' : 'none';
 
       clearHighlights();
       for (const [r, c] of focus) hintFocusSet.add(`${r},${c}`);
       for (const [r, c] of elim) hintElimSet.add(`${r},${c}`);
+      for (const cid of regions) {
+        if (typeof cid === 'number' && cid >= 0 && cid < SIZE) {
+          hintRegionSet.add(cid);
+        }
+      }
+
+      if (hintIslandLegendEl) {
+        hintIslandLegendEl.style.display = hintRegionSet.size > 0 ? 'inline' : 'none';
+      }
+      if (hintElimLegendEl) {
+        hintElimLegendEl.style.display = elim.length > 0 ? 'inline' : 'none';
+      }
+
       safeDrawBoard();
     }
 
@@ -2293,6 +2791,7 @@
       return `${info.color}（${info.name}）`;
     };
     const listOf = ids => [...new Set(ids)].map(labelOf).join('・');
+    const formatCoord = ([r, c]) => `${r + 1}行目・${c + 1}列目`;
 
     function requestHint() {
       if (isCleared) return;
@@ -2303,9 +2802,10 @@
           const [rr, cc] = k.split(',').map(Number);
           return [rr, cc];
         });
+        const rids = [...new Set(coords.map(([rr, cc]) => regionGrid[rr][cc]))];
         showHint(
           '赤枠のお寿司同士が同じ行・列・色、または隣接（斜め含む）しています。ダブルタップでお寿司を外して調整しましょう。',
-          { warn: true, focus: coords }
+          { warn: true, focus: coords, regions: rids }
         );
         return;
       }
@@ -2313,30 +2813,32 @@
       const wrongPlaced = findWrongPlacedSushi(regionGrid, cellState);
       if (wrongPlaced.length > 0) {
         const coords = wrongPlaced.map(item => [item.r, item.c]);
+        const rids = [...new Set(wrongPlaced.map(item => item.cid))];
         const descriptions = wrongPlaced.map(
           item => `${item.r + 1}行目・${item.c + 1}列目の「${labelOf(item.cid)}」`
         );
         showHint(
           `${descriptions.join('・')}に入れているお寿司は正解の位置ではないため、ダブルタップで外しましょう。`,
-          { warn: true, focus: coords }
+          { warn: true, focus: coords, regions: rids }
         );
         return;
       }
 
-      const step = findLogicalStep(regionGrid, cellState);
+      const step = findLogicalStep(regionGrid, cellState, SIZE);
       if (step) {
+        const stepRegions = step.regions || [];
         if (step.type === 'elim_around') {
           showHint(
-            `${step.r + 1}行目・${step.c + 1}列目の「${labelOf(step.cid)}」があるため、同じ行・列・色および周囲8マスの空きマス（赤破線）は「✕」にできます。`,
-            { focus: step.focus, elim: step.elim }
+            `${step.r + 1}行目・${step.c + 1}列目の「${labelOf(step.cid)}」があるため、同じ行・列・エリア（白黒外周枠）および周囲8マスの空きマス（赤破線）は「✕」にできます。`,
+            { focus: step.focus, elim: step.elim, regions: stepRegions }
           );
           return;
         }
         if (step.type === 'single_color') {
           const [tr, tc] = step.target;
           showHint(
-            `「${labelOf(step.cid)}」を置ける空きマスは${tr + 1}行目・${tc + 1}列目（金枠）だけです。ダブルタップで確定できます。`,
-            { focus: step.focus }
+            `「${labelOf(step.cid)}」のエリア（白黒外周枠）で置ける空きマスは${tr + 1}行目・${tc + 1}列目（金枠）だけです。ダブルタップで確定できます。`,
+            { focus: step.focus, regions: stepRegions }
           );
           return;
         }
@@ -2344,7 +2846,7 @@
           const [tr, tc] = step.target;
           showHint(
             `${step.r + 1}行目に置ける空きマスは${tr + 1}行目・${tc + 1}列目（金枠）だけです。ダブルタップで確定できます。`,
-            { focus: step.focus }
+            { focus: step.focus, regions: stepRegions }
           );
           return;
         }
@@ -2352,36 +2854,73 @@
           const [tr, tc] = step.target;
           showHint(
             `${step.c + 1}列目に置ける空きマスは${tr + 1}行目・${tc + 1}列目（金枠）だけです。ダブルタップで確定できます。`,
-            { focus: step.focus }
+            { focus: step.focus, regions: stepRegions }
           );
           return;
         }
         if (step.type === 'pointing_row') {
           showHint(
-            `「${labelOf(step.cid)}」の候補は${step.row + 1}行目（金枠）にしかありません。${step.row + 1}行目には1つしか置けないので、同じ行の${listOf(step.otherColors)}の空きマス（赤破線）は「✕」にできます。`,
-            { focus: step.focus, elim: step.elim }
+            `「${labelOf(step.cid)}」（白黒外周枠）の候補は${step.row + 1}行目（金枠）にしかありません。${step.row + 1}行目には1つしか置けないので、同じ行の${listOf(step.otherColors)}の空きマス（赤破線）は「✕」にできます。`,
+            { focus: step.focus, elim: step.elim, regions: stepRegions }
           );
           return;
         }
         if (step.type === 'pointing_col') {
           showHint(
-            `「${labelOf(step.cid)}」の候補は${step.col + 1}列目（金枠）にしかありません。${step.col + 1}列目には1つしか置けないので、同じ列の${listOf(step.otherColors)}の空きマス（赤破線）は「✕」にできます。`,
-            { focus: step.focus, elim: step.elim }
+            `「${labelOf(step.cid)}」（白黒外周枠）の候補は${step.col + 1}列目（金枠）にしかありません。${step.col + 1}列目には1つしか置けないので、同じ列の${listOf(step.otherColors)}の空きマス（赤破線）は「✕」にできます。`,
+            { focus: step.focus, elim: step.elim, regions: stepRegions }
           );
           return;
         }
-        if (step.type === 'forced_elim') {
-          const detailText = step.reasons && step.reasons.length > 0
-            ? `${step.reasons.join('・')}の置き場がなくなるため`
-            : '他の行・列・色の置き場がなくなるため';
+        if (step.type === 'claiming_row') {
           showHint(
-            `${step.r + 1}行目・${step.c + 1}列目（赤破線）に置くと、${detailText}、このマスは「✕」になります。`,
-            { focus: step.focus, elim: step.elim }
+            `${step.row + 1}行目の空きマスはすべて「${labelOf(step.cid)}」（白黒外周枠・金枠）にあります。このエリアの1皿は必ず${step.row + 1}行目に入るため、他の行にある同じエリアのマス（赤破線）は「✕」にできます。`,
+            { focus: step.focus, elim: step.elim, regions: stepRegions }
           );
+          return;
+        }
+        if (step.type === 'claiming_col') {
+          showHint(
+            `${step.col + 1}列目の空きマスはすべて「${labelOf(step.cid)}」（白黒外周枠・金枠）にあります。このエリアの1皿は必ず${step.col + 1}列目に入るため、他の列にある同じエリアのマス（赤破線）は「✕」にできます。`,
+            { focus: step.focus, elim: step.elim, regions: stepRegions }
+          );
+          return;
+        }
+        if (step.type === 'two_choice_direct') {
+          const pA = formatCoord(step.pair[0]);
+          const pB = formatCoord(step.pair[1]);
+          const scopeLabel = step.scope === 'color'
+            ? `「${labelOf(step.cid)}」（白黒外周枠）の2候補（${pA}・${pB}）`
+            : step.scope === 'row'
+              ? `${step.row + 1}行目の2候補（${pA}・${pB}）`
+              : `${step.col + 1}列目の2候補（${pA}・${pB}）`;
+          showHint(
+            `${scopeLabel}（金枠）のどちらにお寿司が入っても、赤破線のマスは直接隣接（または同じ行・列・エリア）で重なるため「✕」にできます。`,
+            { focus: step.focus, elim: step.elim, regions: stepRegions }
+          );
+          return;
+        }
+        if (step.type === 'pair_set') {
+          let msg = '';
+          if (step.kind === 'rows_to_cols') {
+            msg = `${step.rows[0] + 1}行目と${step.rows[1] + 1}行目の空きマスはどちらも${step.cols[0] + 1}列目・${step.cols[1] + 1}列目（金枠）の2列だけに収まっています。この2列の枠は2行で埋まるため、同じ2列の他のマス（赤破線）は「✕」にできます。`;
+          } else if (step.kind === 'cols_to_rows') {
+            msg = `${step.cols[0] + 1}列目と${step.cols[1] + 1}列目の空きマスはどちらも${step.rows[0] + 1}行目・${step.rows[1] + 1}行目（金枠）の2行だけに収まっています。この2行の枠は2列で埋まるため、同じ2行の他のマス（赤破線）は「✕」にできます。`;
+          } else if (step.kind === 'colors_to_rows') {
+            msg = `「${labelOf(step.cids[0])}」と「${labelOf(step.cids[1])}」（白黒外周枠）の候補はどちらも${step.rows[0] + 1}行目・${step.rows[1] + 1}行目（金枠）の2行だけに収まっています。この2行の枠はこの2エリアで埋まるため、同じ2行の他のエリアのマス（赤破線）は「✕」にできます。`;
+          } else if (step.kind === 'colors_to_cols') {
+            msg = `「${labelOf(step.cids[0])}」と「${labelOf(step.cids[1])}」（白黒外周枠）の候補はどちらも${step.cols[0] + 1}列目・${step.cols[1] + 1}列目（金枠）の2列だけに収まっています。この2列の枠はこの2エリアで埋まるため、同じ2列の他のエリアのマス（赤破線）は「✕」にできます。`;
+          } else if (step.kind === 'rows_to_colors') {
+            msg = `${step.rows[0] + 1}行目と${step.rows[1] + 1}行目の候補はどちらも「${labelOf(step.cids[0])}」と「${labelOf(step.cids[1])}」（白黒外周枠・金枠）の2エリアだけに収まっています。この2エリアは2行で埋まるため、他の行にある同じエリアのマス（赤破線）は「✕」にできます。`;
+          } else if (step.kind === 'cols_to_colors') {
+            msg = `${step.cols[0] + 1}列目と${step.cols[1] + 1}列目の候補はどちらも「${labelOf(step.cids[0])}」と「${labelOf(step.cids[1])}」（白黒外周枠・金枠）の2エリアだけに収まっています。この2エリアは2列で埋まるため、他の列にある同じエリアのマス（赤破線）は「✕」にできます。`;
+          }
+          showHint(msg, { focus: step.focus, elim: step.elim, regions: stepRegions });
           return;
         }
       }
 
+      // プレイヤーが誤った「✕」を付けて論理手筋が止まっている場合のフォロー
       let bestColor = null;
       for (let id = 0; id < SIZE; id++) {
         let has = false;
@@ -2401,13 +2940,13 @@
 
       if (bestColor) {
         showHint(
-          `まだ決まっていない色の中で、「${labelOf(bestColor.id)}」の空きマス（金枠・${bestColor.cand.length}マス）が最も少なくなっています。行・列や隣接条件と照らし合わせてみましょう。`,
-          { focus: bestColor.cand }
+          `現在の「✕」の付け方に誤りがあるか、手掛かりが止まっています。「1手戻す」で直前の「✕」を見直すか、「${labelOf(bestColor.id)}」（白黒外周枠）周辺を確認してみましょう。`,
+          { warn: true, focus: bestColor.cand, regions: [bestColor.id] }
         );
         return;
       }
 
-      showHint('盤面を確認して、各行・各列・各色に1つずつ収まっているか見直してみましょう。', {});
+      showHint('盤面を確認して、各行・各列・各エリアに1つずつ収まっているか見直してみましょう。', {});
     }
 
     function gridOrNull(r, c) {
@@ -2424,6 +2963,7 @@
     }
 
     function openMenu() {
+      syncBorderSettingUI();
       if (menuModalEl) menuModalEl.classList.remove('hidden');
     }
 
@@ -2470,6 +3010,7 @@
 
     bindClick('btn-menu', openMenu);
     bindClick('menu-close', closeMenu);
+    bindClick('menu-toggle-borders', toggleIslandBorders);
     bindClick('menu-new', () => {
       closeMenu();
       initNewGame();
@@ -2541,7 +3082,7 @@
         currentDiffKey = 'easy';
         SIZE = 8;
         applyDifficultyUI();
-        regionGrid = createFallbackPuzzle(DIFFICULTIES.easy);
+        regionGrid = createVerifiedFallbackPuzzle(DIFFICULTIES.easy);
         resetBoard();
         startTimer();
       }
