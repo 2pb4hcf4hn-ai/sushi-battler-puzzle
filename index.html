@@ -2863,42 +2863,27 @@
     }
 
     // --- 共有文面・画像保存・Xシェア ---
-    function buildShareText() {
+    function getShareTimeInfo(forceCleared = null) {
+      const cleared = typeof forceCleared === 'boolean' ? forceCleared : Boolean(isCleared);
+      const timeStr = (timerEl && timerEl.textContent) ? timerEl.textContent.trim() : '00:00';
+      return {
+        isClearedShare: cleared,
+        label: cleared ? 'クリアタイム' : '経過時間',
+        timeStr
+      };
+    }
+
+    function buildShareText(forceCleared = null) {
       const cfg = DIFFICULTIES[currentDiffKey] || DIFFICULTIES.easy;
-      const timeText = timerEl ? timerEl.textContent : '00:00';
+      const { label, timeStr } = getShareTimeInfo(forceCleared);
       const totalPlates = getCumulativePlates();
       return [
         'お勘定！お寿司を満喫しました！',
         `累計${totalPlates}皿のお寿司を食べました！`,
-        `クリアタイム：${timeText}（${cfg.label} ${SIZE}×${SIZE}）`,
+        `${label}：${timeStr}（${cfg.label} ${SIZE}×${SIZE}）`,
         '#お寿司を探せ #sushibattler ',
         SHARE_URL
       ].join('\n');
-    }
-
-    async function copyTextFallback(text) {
-      try {
-        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-          await navigator.clipboard.writeText(text);
-          return true;
-        }
-      } catch (_) {}
-      try {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.setAttribute('readonly', '');
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        ta.style.left = '-9999px';
-        document.body.appendChild(ta);
-        ta.select();
-        ta.setSelectionRange(0, ta.value.length);
-        const ok = document.execCommand('copy');
-        document.body.removeChild(ta);
-        return !!ok;
-      } catch (_) {
-        return false;
-      }
     }
 
     function drawRoundRectOn(targetCtx, x, y, w, h, r) {
@@ -2913,9 +2898,9 @@
     }
 
     // 累計皿数を確実に算出してシェア用PNG画像カードを描画（重なり・欠け・クリップ崩れ防止）
-    function renderShareSnapshotCanvas() {
+    function renderShareSnapshotCanvas(forceCleared = null) {
       const cfg = DIFFICULTIES[currentDiffKey] || DIFFICULTIES.easy;
-      const timeStr = (timerEl && timerEl.textContent) ? timerEl.textContent.trim() : '00:00';
+      const { label: timeLabel, timeStr } = getShareTimeInfo(forceCleared);
       const totalPlates = Math.max(0, parseSafePlateCount(getCumulativePlates()) ?? 0);
       const leftLabel = `クリア ${SIZE}皿`;
       const rightLabel = `累計 ${totalPlates}皿`;
@@ -3111,15 +3096,15 @@
       sctx.font = '800 17px "Hiragino Maru Gothic ProN", "Yu Gothic", sans-serif';
       sctx.textAlign = 'center';
       sctx.textBaseline = 'middle';
-      sctx.fillText(`クリアタイム: ${timeStr}   ｜   ${rightLabel}`, w / 2, 762, w - 56);
+      sctx.fillText(`${timeLabel}: ${timeStr}   ｜   ${rightLabel}`, w / 2, 762, w - 56);
       sctx.restore();
 
       return snap;
     }
 
-    function saveBoardPng() {
+    function saveBoardPng(forceCleared = null) {
       try {
-        const snap = renderShareSnapshotCanvas();
+        const snap = renderShareSnapshotCanvas(forceCleared);
         if (!snap) {
           showToast('画像を生成できませんでした');
           return;
@@ -3137,9 +3122,9 @@
       }
     }
 
-    async function shareToX() {
-      const text = buildShareText();
-      const snap = renderShareSnapshotCanvas();
+    async function shareToX(forceCleared = null) {
+      const text = buildShareText(forceCleared);
+      const snap = renderShareSnapshotCanvas(forceCleared);
 
       try {
         if (snap && typeof snap.toBlob === 'function' && navigator.share && typeof navigator.canShare === 'function') {
@@ -3519,8 +3504,8 @@
       bindClick('btn-menu', openMenu);
       bindClick('menu-close', closeMenu);
       bindClick('menu-toggle-borders', toggleIslandBorders);
-      bindClick('menu-save-png', saveBoardPng);
-      bindClick('menu-share-x', shareToX);
+      bindClick('menu-save-png', () => saveBoardPng(isCleared));
+      bindClick('menu-share-x', () => shareToX(isCleared));
       bindClick('menu-new', () => {
         closeMenu();
         initNewGame();
@@ -3559,8 +3544,8 @@
         resetBoard();
         showToast('盤面をリセットしました');
       });
-      bindClick('btn-clear-save-img', saveBoardPng);
-      bindClick('btn-clear-share-x', shareToX);
+      bindClick('btn-clear-save-img', () => saveBoardPng(true));
+      bindClick('btn-clear-share-x', () => shareToX(true));
       bindClick('btn-retry', () => {
         resetBoard();
         startTimer();
